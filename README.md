@@ -72,7 +72,7 @@ Loading twice adds nothing, because IDs already present are skipped. Notes you a
 
 ## 5. Use the page
 
-- **Save note:** type a note and press Save. The note appears with its ID and category, plus a yellow **Uncertain** badge if the model is unsure. Saving an empty note shows an error message.
+- **Save note:** type a note and press Save. The note appears as a card with its ID, a coloured category badge and a "% sure" bar. If the model is unsure, the card gets a dashed amber edge and an **Uncertain** badge. Saving an empty note shows an error message.
 - **Filter:** All, Study, Money, Travel, Shopping or Uncertain. Uncertain notes also appear under their best-guess category, still with the badge.
 - **Search:** try `hotel`, `what do I need to buy?` or `money transfer`. Results are ranked best first, with ID, text and score. An unrelated query such as `doctor appointment` shows "No good matches."
 - **Restart:** stop the server (Ctrl+C) and start it again. Notes, IDs, categories and badges are read back from `storage/notes.json`.

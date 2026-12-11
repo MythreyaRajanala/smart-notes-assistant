@@ -5,110 +5,266 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Notes Assistant</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  h1 { font-size: 1.4rem; }
-  h2 { font-size: 1.05rem; margin-top: 2rem; }
-  form { display: flex; gap: .5rem; }
-  input[type=text] { flex: 1; padding: .5rem; font-size: 1rem; }
-  button { padding: .45rem .8rem; font-size: .95rem; cursor: pointer; }
-  .filters button.active { background: #222; color: #fff; }
-  .msg { min-height: 1.3rem; margin: .4rem 0; }
-  .error { color: #b00020; }
-  ul { list-style: none; padding: 0; }
-  li { border: 1px solid #ddd; border-radius: 6px; padding: .55rem .7rem; margin: .4rem 0; }
-  .id { font-family: monospace; color: #666; margin-right: .4rem; }
-  .badge { display: inline-block; font-size: .78rem; padding: .05rem .45rem; border-radius: 9px; margin-left: .4rem; background: #eef; }
-  .badge.uncertain { background: #fff3cd; color: #7a5600; }
-  .meta { color: #777; font-size: .8rem; margin-left: .4rem; }
+  /* One colour per category, used for badges and the card's left edge. */
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e3e6eb;
+    --accent: #3b5bdb;
+    --study: #3b5bdb;  --study-bg: #e8edff;
+    --money: #2b8a3e;  --money-bg: #e6f4ea;
+    --travel: #0b7285; --travel-bg: #e3f4f7;
+    --shopping: #c2410c; --shopping-bg: #fdeee6;
+    --uncertain: #a16207; --uncertain-bg: #fef6dc;
+    --error: #c92a2a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 820px; margin: 0 auto; padding: 28px 16px 64px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  .subtitle { color: var(--muted); margin: 2px 0 0; }
+  h2 { font-size: 1rem; margin: 0 0 10px; }
+  section.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 18px; }
+
+  form.row { display: flex; gap: 8px; }
+  input[type=text] { flex: 1; min-width: 0; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
+  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 9px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .hint { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+
+  .status { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: .92rem; display: none; }
+  .status.show { display: block; }
+  .status.ok { background: #eef6ff; }
+  .status.warn { background: var(--uncertain-bg); color: #6b4a05; }
+  .status.error { background: #fdecec; color: var(--error); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { border-radius: 999px; padding: 5px 12px; font-size: .88rem; }
+  .chip .count { color: var(--muted); margin-left: 4px; }
+  .chip[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #fff; }
+  .chip[aria-pressed=true] .count { color: #cfd4dc; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  ul.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--cat, var(--line)); border-radius: 10px; padding: 10px 12px; }
+  .card.uncertain { border-left-style: dashed; border-left-color: var(--uncertain); background: #fffdf6; }
+  .card .text { margin: 0 0 6px; overflow-wrap: anywhere; }
+  .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
+  .id { font-family: ui-monospace, Consolas, monospace; }
+  .badge { border-radius: 999px; padding: 1px 9px; font-weight: 600; font-size: .78rem; color: var(--cat); background: var(--cat-bg); }
+  .badge.unsure { color: var(--uncertain); background: var(--uncertain-bg); }
+  .conf { display: inline-flex; align-items: center; gap: 6px; }
+  .bar { width: 64px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--cat); }
+  .card.uncertain .bar > span { background: var(--uncertain); }
+  .rank { font-weight: 700; color: var(--muted); margin-right: 6px; }
+  .Study { --cat: var(--study); --cat-bg: var(--study-bg); }
+  .Money { --cat: var(--money); --cat-bg: var(--money-bg); }
+  .Travel { --cat: var(--travel); --cat-bg: var(--travel-bg); }
+  .Shopping { --cat: var(--shopping); --cat-bg: var(--shopping-bg); }
+
+  .empty { text-align: center; color: var(--muted); padding: 22px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+  .legend { color: var(--muted); font-size: .82rem; margin-top: 10px; }
+  @media (max-width: 520px) { form.row { flex-direction: column; } }
 </style>
 </head>
 <body>
-<h1>Smart Notes Assistant</h1>
+<main>
+  <header>
+    <div>
+      <h1>Smart Notes Assistant</h1>
+      <p class="subtitle">Save a note and a trained model sorts it into Study, Money, Travel or Shopping.</p>
+    </div>
+    <span class="subtitle" id="total"></span>
+  </header>
 
-<form id="add-form">
-  <input id="note-text" type="text" placeholder="Write a note, e.g. Pay the electricity bill by the 28th" maxlength="2000">
-  <button type="submit">Save note</button>
-</form>
-<div id="add-msg" class="msg"></div>
+  <!-- Add a note -->
+  <section class="panel" aria-labelledby="add-h">
+    <h2 id="add-h">Add a note</h2>
+    <form class="row" id="add-form">
+      <input id="note-text" type="text" maxlength="2000" autocomplete="off"
+             aria-label="Note text" placeholder="e.g. Pay the electricity bill by the 28th">
+      <button class="primary" id="save-btn" type="submit">Save note</button>
+    </form>
+    <div class="status" id="add-status" role="status"></div>
+  </section>
 
-<h2>Search</h2>
-<form id="search-form">
-  <input id="query" type="text" placeholder="e.g. hotel, or what do I need to buy?">
-  <button type="submit">Search</button>
-</form>
-<div id="search-msg" class="msg"></div>
-<ul id="results"></ul>
+  <!-- Search -->
+  <section class="panel" aria-labelledby="search-h">
+    <h2 id="search-h">Search</h2>
+    <form class="row" id="search-form">
+      <input id="query" type="text" autocomplete="off" aria-label="Search notes"
+             placeholder="e.g. hotel, or what do I need to buy?">
+      <button id="search-btn" type="submit">Search</button>
+      <button id="clear-btn" type="button" hidden>Clear</button>
+    </form>
+    <p class="hint">Finds notes by keyword and by meaning, best match first.</p>
+    <div class="status" id="search-status" role="status"></div>
+    <ul class="cards" id="results"></ul>
+  </section>
 
-<h2>Notes</h2>
-<div class="filters" id="filters">
-  <button data-cat="" class="active">All</button>
-  <button data-cat="Study">Study</button>
-  <button data-cat="Money">Money</button>
-  <button data-cat="Travel">Travel</button>
-  <button data-cat="Shopping">Shopping</button>
-  <button data-cat="Uncertain">Uncertain</button>
-  <button id="load-starter" type="button" style="float:right">Load sample notes</button>
-</div>
-<div id="list-msg" class="msg"></div>
-<ul id="notes"></ul>
+  <!-- Notes -->
+  <section class="panel" aria-labelledby="notes-h">
+    <div class="toolbar">
+      <h2 id="notes-h">Your notes</h2>
+      <button id="load-starter" type="button">Load sample notes</button>
+    </div>
+    <div class="chips" id="filters" role="group" aria-label="Filter by category"></div>
+    <div class="status" id="list-status" role="status"></div>
+    <ul class="cards" id="notes"></ul>
+    <p class="legend">A dashed amber edge and the <b>Uncertain</b> badge mean the model's confidence was below its threshold: the note may fit none of the four categories, so the category shown is only a best guess.</p>
+  </section>
+</main>
 
 <script>
-let currentCategory = "";
+const CATEGORIES = ["Study", "Money", "Travel", "Shopping"];
+let allNotes = [];
+let currentFilter = "";            // "" = all, a category, or "Uncertain"
 
-function noteItem(n, extra = "") {
+const $ = id => document.getElementById(id);
+
+function showStatus(id, kind, text) {
+  const el = $(id);
+  el.className = text ? `status show ${kind}` : "status";
+  el.textContent = text || "";
+}
+
+async function api(url, options) {
+  let r;
+  try { r = await fetch(url, options); }
+  catch { throw new Error("Can't reach the server. Is it still running?"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || data.detail || `Request failed (HTTP ${r.status}).`);
+  return data;
+}
+
+// One note card. Text is set with textContent, never innerHTML, so note text can't inject HTML.
+function card(n, rank) {
   const li = document.createElement("li");
+  li.className = `card ${n.category}` + (n.uncertain ? " uncertain" : "");
+
+  const text = document.createElement("p");
+  text.className = "text";
+  if (rank) { const r = document.createElement("span"); r.className = "rank"; r.textContent = `#${rank}`; text.append(r); }
+  text.append(n.text);
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
   const id = document.createElement("span"); id.className = "id"; id.textContent = n.id;
-  const text = document.createElement("span"); text.textContent = n.text;
-  const cat = document.createElement("span"); cat.className = "badge"; cat.textContent = n.category;
-  li.append(id, text, cat);
+  const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = n.category;
+  meta.append(id, badge);
   if (n.uncertain) {
-    const u = document.createElement("span"); u.className = "badge uncertain";
-    u.textContent = "Uncertain"; u.title = `Model confidence ${Math.round(n.confidence * 100)}%`;
-    li.append(u);
+    const u = document.createElement("span"); u.className = "badge unsure"; u.textContent = "Uncertain";
+    u.title = "Model confidence below the threshold: may fit no category";
+    meta.append(u);
   }
-  if (extra) { const m = document.createElement("span"); m.className = "meta"; m.textContent = extra; li.append(m); }
+  const pct = Math.round(n.confidence * 100);
+  const conf = document.createElement("span"); conf.className = "conf";
+  conf.title = "How sure the model is about this category";
+  const bar = document.createElement("span"); bar.className = "bar";
+  const fill = document.createElement("span"); fill.style.width = `${pct}%`; bar.append(fill);
+  conf.append(bar, `${pct}% sure`);
+  meta.append(conf);
+  if (rank) { const s = document.createElement("span"); s.textContent = `relevance ${n.score}`; meta.append(s); }
+
+  li.append(text, meta);
   return li;
 }
 
-async function loadNotes() {
-  const url = currentCategory ? `/notes?category=${encodeURIComponent(currentCategory)}` : "/notes";
-  const notes = await (await fetch(url)).json();
-  const ul = document.getElementById("notes"); ul.replaceChildren(...notes.map(n => noteItem(n)));
-  document.getElementById("list-msg").textContent = notes.length ? "" : "No notes here yet.";
+function renderFilters() {
+  const count = f => f === "" ? allNotes.length
+    : f === "Uncertain" ? allNotes.filter(n => n.uncertain).length
+    : allNotes.filter(n => n.category === f).length;
+  $("filters").replaceChildren(...["", ...CATEGORIES, "Uncertain"].map(f => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.filter = f;
+    b.setAttribute("aria-pressed", String(f === currentFilter));
+    b.append(f || "All");
+    const c = document.createElement("span"); c.className = "count"; c.textContent = count(f);
+    b.append(c);
+    return b;
+  }));
 }
 
-document.getElementById("add-form").addEventListener("submit", async e => {
+function renderNotes() {
+  // Uncertain notes stay under their best-guess category, still marked.
+  const shown = currentFilter === "" ? allNotes
+    : currentFilter === "Uncertain" ? allNotes.filter(n => n.uncertain)
+    : allNotes.filter(n => n.category === currentFilter);
+  const ul = $("notes");
+  if (!shown.length) {
+    const li = document.createElement("li"); li.className = "empty";
+    li.textContent = allNotes.length ? "No notes in this filter." : "No notes yet. Add one above, or load the sample notes.";
+    ul.replaceChildren(li);
+  } else {
+    ul.replaceChildren(...shown.slice().reverse().map(n => card(n)));   // newest first
+  }
+  $("total").textContent = `${allNotes.length} note${allNotes.length === 1 ? "" : "s"}`;
+  renderFilters();
+}
+
+async function loadNotes() {
+  try {
+    allNotes = await api("/notes");
+    showStatus("list-status", "", "");
+  } catch (e) { showStatus("list-status", "error", e.message); }
+  renderNotes();
+}
+
+$("add-form").addEventListener("submit", async e => {
   e.preventDefault();
-  const input = document.getElementById("note-text"), msg = document.getElementById("add-msg");
-  if (!input.value.trim()) { msg.className = "msg error"; msg.textContent = "Please write something before saving."; return; }
-  const r = await fetch("/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: input.value }) });
-  const data = await r.json();
-  if (!r.ok) { msg.className = "msg error"; msg.textContent = data.error || "Could not save the note."; return; }
-  msg.className = "msg";
-  msg.textContent = `Saved ${data.id} as ${data.category}` + (data.uncertain ? " (uncertain: it may fit no category)" : "") + ".";
-  input.value = ""; loadNotes();
+  const input = $("note-text");
+  if (!input.value.trim()) { showStatus("add-status", "error", "Please write something before saving."); input.focus(); return; }
+  $("save-btn").disabled = true; $("save-btn").textContent = "Saving…";
+  try {
+    const n = await api("/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: input.value }) });
+    const pct = Math.round(n.confidence * 100);
+    if (n.uncertain) showStatus("add-status", "warn", `Saved ${n.id} as Uncertain. Best guess ${n.category} (${pct}% sure); it may fit none of the four categories.`);
+    else showStatus("add-status", "ok", `Saved ${n.id} as ${n.category} (${pct}% sure).`);
+    input.value = "";
+    await loadNotes();
+  } catch (err) { showStatus("add-status", "error", err.message); }
+  finally { $("save-btn").disabled = false; $("save-btn").textContent = "Save note"; }
 });
 
-document.getElementById("search-form").addEventListener("submit", async e => {
+$("search-form").addEventListener("submit", async e => {
   e.preventDefault();
-  const q = document.getElementById("query").value, msg = document.getElementById("search-msg");
-  const ul = document.getElementById("results");
-  if (!q.trim()) { msg.className = "msg error"; msg.textContent = "Type something to search for."; ul.replaceChildren(); return; }
-  const data = await (await fetch(`/search?q=${encodeURIComponent(q)}`)).json();
-  msg.className = "msg"; msg.textContent = data.message || `${data.results.length} result(s), best first`;
-  ul.replaceChildren(...data.results.map(n => noteItem(n, `score ${n.score}`)));
+  const q = $("query").value.trim();
+  if (!q) { showStatus("search-status", "error", "Type something to search for."); $("results").replaceChildren(); return; }
+  $("search-btn").disabled = true; showStatus("search-status", "ok", "Searching…");
+  try {
+    const data = await api(`/search?q=${encodeURIComponent(q)}`);
+    if (!data.results.length) {
+      showStatus("search-status", "warn", `No good matches for "${q}". None of your notes is close enough to show.`);
+    } else {
+      showStatus("search-status", "ok", `${data.results.length} match${data.results.length === 1 ? "" : "es"} for "${q}", best first.`);
+    }
+    $("results").replaceChildren(...data.results.map((n, i) => card(n, i + 1)));
+    $("clear-btn").hidden = false;
+  } catch (err) { showStatus("search-status", "error", err.message); }
+  finally { $("search-btn").disabled = false; }
 });
 
-document.getElementById("filters").addEventListener("click", e => {
-  const b = e.target.closest("button[data-cat]"); if (!b) return;
-  document.querySelectorAll("#filters button[data-cat]").forEach(x => x.classList.toggle("active", x === b));
-  currentCategory = b.dataset.cat; loadNotes();
+$("clear-btn").addEventListener("click", () => {
+  $("query").value = ""; $("results").replaceChildren(); showStatus("search-status", "", ""); $("clear-btn").hidden = true;
 });
 
-document.getElementById("load-starter").addEventListener("click", async () => {
-  const data = await (await fetch("/notes/load-starter", { method: "POST" })).json();
-  document.getElementById("list-msg").textContent = `Added ${data.added.length} sample notes, skipped ${data.skipped} already present.`;
-  loadNotes();
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest("button[data-filter]");
+  if (b) { currentFilter = b.dataset.filter; renderNotes(); }
+});
+
+$("load-starter").addEventListener("click", async () => {
+  const btn = $("load-starter"); btn.disabled = true; btn.textContent = "Loading…";
+  try {
+    const r = await api("/notes/load-starter", { method: "POST" });
+    showStatus("list-status", "ok", r.added.length
+      ? `Added ${r.added.length} sample notes (${r.added[0]} to ${r.added.at(-1)}).`
+      : "Sample notes are already loaded. Nothing was added twice.");
+    await loadNotes();
+  } catch (err) { showStatus("list-status", "error", err.message); }
+  finally { btn.disabled = false; btn.textContent = "Load sample notes"; }
 });
 
 loadNotes();
