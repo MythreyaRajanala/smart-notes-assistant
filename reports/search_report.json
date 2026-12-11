@@ -1,0 +1,691 @@
+{
+  "embedding_floor": 0.35,
+  "floor_sweep": [
+    {
+      "floor": 0.2,
+      "hit_rate_at_3": 1.0,
+      "hit_rate_at_3_no_shared_words": 1.0,
+      "offtopic_returned_nothing": "0/3"
+    },
+    {
+      "floor": 0.25,
+      "hit_rate_at_3": 1.0,
+      "hit_rate_at_3_no_shared_words": 1.0,
+      "offtopic_returned_nothing": "2/3"
+    },
+    {
+      "floor": 0.3,
+      "hit_rate_at_3": 0.8947,
+      "hit_rate_at_3_no_shared_words": 0.8182,
+      "offtopic_returned_nothing": "3/3"
+    },
+    {
+      "floor": 0.35,
+      "hit_rate_at_3": 0.8947,
+      "hit_rate_at_3_no_shared_words": 0.8182,
+      "offtopic_returned_nothing": "3/3"
+    },
+    {
+      "floor": 0.4,
+      "hit_rate_at_3": 0.6316,
+      "hit_rate_at_3_no_shared_words": 0.3636,
+      "offtopic_returned_nothing": "3/3"
+    },
+    {
+      "floor": 0.45,
+      "hit_rate_at_3": 0.5789,
+      "hit_rate_at_3_no_shared_words": 0.2727,
+      "offtopic_returned_nothing": "3/3"
+    },
+    {
+      "floor": 0.5,
+      "hit_rate_at_3": 0.5263,
+      "hit_rate_at_3_no_shared_words": 0.1818,
+      "offtopic_returned_nothing": "3/3"
+    }
+  ],
+  "methods": {
+    "keyword": {
+      "hit_rate_at_3": 0.4211,
+      "hit_rate_at_3_no_shared_words": 0.0,
+      "offtopic_returned_nothing": "3/3",
+      "queries": [
+        {
+          "query": "when is my flight?",
+          "expected": [
+            "N003"
+          ],
+          "top3": [
+            "N003"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "hotel",
+          "expected": [
+            "N007"
+          ],
+          "top3": [
+            "N007"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "electricity bill",
+          "expected": [
+            "N002"
+          ],
+          "top3": [
+            "N002"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "Python test",
+          "expected": [
+            "N001"
+          ],
+          "top3": [
+            "N001"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "headphones",
+          "expected": [
+            "N008"
+          ],
+          "top3": [
+            "N008"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "what do I need to buy?",
+          "expected": [
+            "N004",
+            "N012"
+          ],
+          "top3": [
+            "N004",
+            "N012"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "rent",
+          "expected": [
+            "N010"
+          ],
+          "top3": [
+            "N010"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "statistics assignment deadline",
+          "expected": [
+            "N005"
+          ],
+          "top3": [
+            "N005"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "money transfer",
+          "expected": [
+            "N006"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "groceries",
+          "expected": [
+            "N012"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "train journey",
+          "expected": [
+            "N011"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "airport",
+          "expected": [
+            "N003"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "exams and coursework",
+          "expected": [
+            "N001",
+            "N005",
+            "N009"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "accommodation in Rajasthan",
+          "expected": [
+            "N007"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "monthly payments",
+          "expected": [
+            "N002",
+            "N010"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "refund for a faulty product",
+          "expected": [
+            "N008"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "science homework",
+          "expected": [
+            "N009",
+            "N005"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "gadget accessories",
+          "expected": [
+            "N004",
+            "N008"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "cash",
+          "expected": [
+            "N006"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        }
+      ]
+    },
+    "embedding": {
+      "hit_rate_at_3": 0.8421,
+      "hit_rate_at_3_no_shared_words": 0.8182,
+      "offtopic_returned_nothing": "3/3",
+      "queries": [
+        {
+          "query": "when is my flight?",
+          "expected": [
+            "N003"
+          ],
+          "top3": [
+            "N003",
+            "N011"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "hotel",
+          "expected": [
+            "N007"
+          ],
+          "top3": [
+            "N007"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "electricity bill",
+          "expected": [
+            "N002"
+          ],
+          "top3": [
+            "N002"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "Python test",
+          "expected": [
+            "N001"
+          ],
+          "top3": [
+            "N001"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "headphones",
+          "expected": [
+            "N008"
+          ],
+          "top3": [
+            "N008"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "what do I need to buy?",
+          "expected": [
+            "N004",
+            "N012"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": false
+        },
+        {
+          "query": "rent",
+          "expected": [
+            "N010"
+          ],
+          "top3": [
+            "N010"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "statistics assignment deadline",
+          "expected": [
+            "N005"
+          ],
+          "top3": [
+            "N005"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "money transfer",
+          "expected": [
+            "N006"
+          ],
+          "top3": [
+            "N006"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "groceries",
+          "expected": [
+            "N012"
+          ],
+          "top3": [
+            "N012"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "train journey",
+          "expected": [
+            "N011"
+          ],
+          "top3": [
+            "N011"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "airport",
+          "expected": [
+            "N003"
+          ],
+          "top3": [
+            "N011",
+            "N003"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "exams and coursework",
+          "expected": [
+            "N001",
+            "N005",
+            "N009"
+          ],
+          "top3": [
+            "N001"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "accommodation in Rajasthan",
+          "expected": [
+            "N007"
+          ],
+          "top3": [
+            "N007"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "monthly payments",
+          "expected": [
+            "N002",
+            "N010"
+          ],
+          "top3": [
+            "N010",
+            "N006"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "refund for a faulty product",
+          "expected": [
+            "N008"
+          ],
+          "top3": [
+            "N008"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "science homework",
+          "expected": [
+            "N009",
+            "N005"
+          ],
+          "top3": [
+            "N009"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "gadget accessories",
+          "expected": [
+            "N004",
+            "N008"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "cash",
+          "expected": [
+            "N006"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        }
+      ]
+    },
+    "hybrid": {
+      "hit_rate_at_3": 0.8947,
+      "hit_rate_at_3_no_shared_words": 0.8182,
+      "offtopic_returned_nothing": "3/3",
+      "queries": [
+        {
+          "query": "when is my flight?",
+          "expected": [
+            "N003"
+          ],
+          "top3": [
+            "N003",
+            "N011"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "hotel",
+          "expected": [
+            "N007"
+          ],
+          "top3": [
+            "N007"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "electricity bill",
+          "expected": [
+            "N002"
+          ],
+          "top3": [
+            "N002"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "Python test",
+          "expected": [
+            "N001"
+          ],
+          "top3": [
+            "N001"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "headphones",
+          "expected": [
+            "N008"
+          ],
+          "top3": [
+            "N008"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "what do I need to buy?",
+          "expected": [
+            "N004",
+            "N012"
+          ],
+          "top3": [
+            "N004",
+            "N012"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "rent",
+          "expected": [
+            "N010"
+          ],
+          "top3": [
+            "N010"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "statistics assignment deadline",
+          "expected": [
+            "N005"
+          ],
+          "top3": [
+            "N005"
+          ],
+          "hit": true,
+          "no_shared_words": false
+        },
+        {
+          "query": "money transfer",
+          "expected": [
+            "N006"
+          ],
+          "top3": [
+            "N006"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "groceries",
+          "expected": [
+            "N012"
+          ],
+          "top3": [
+            "N012"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "train journey",
+          "expected": [
+            "N011"
+          ],
+          "top3": [
+            "N011"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "airport",
+          "expected": [
+            "N003"
+          ],
+          "top3": [
+            "N011",
+            "N003"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "exams and coursework",
+          "expected": [
+            "N001",
+            "N005",
+            "N009"
+          ],
+          "top3": [
+            "N001"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "accommodation in Rajasthan",
+          "expected": [
+            "N007"
+          ],
+          "top3": [
+            "N007"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "monthly payments",
+          "expected": [
+            "N002",
+            "N010"
+          ],
+          "top3": [
+            "N010",
+            "N006"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "refund for a faulty product",
+          "expected": [
+            "N008"
+          ],
+          "top3": [
+            "N008"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "science homework",
+          "expected": [
+            "N009",
+            "N005"
+          ],
+          "top3": [
+            "N009"
+          ],
+          "hit": true,
+          "no_shared_words": true
+        },
+        {
+          "query": "gadget accessories",
+          "expected": [
+            "N004",
+            "N008"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        },
+        {
+          "query": "cash",
+          "expected": [
+            "N006"
+          ],
+          "top3": [],
+          "hit": false,
+          "no_shared_words": true
+        }
+      ]
+    }
+  }
+}

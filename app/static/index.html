@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Notes Assistant</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.05rem; margin-top: 2rem; }
+  form { display: flex; gap: .5rem; }
+  input[type=text] { flex: 1; padding: .5rem; font-size: 1rem; }
+  button { padding: .45rem .8rem; font-size: .95rem; cursor: pointer; }
+  .filters button.active { background: #222; color: #fff; }
+  .msg { min-height: 1.3rem; margin: .4rem 0; }
+  .error { color: #b00020; }
+  ul { list-style: none; padding: 0; }
+  li { border: 1px solid #ddd; border-radius: 6px; padding: .55rem .7rem; margin: .4rem 0; }
+  .id { font-family: monospace; color: #666; margin-right: .4rem; }
+  .badge { display: inline-block; font-size: .78rem; padding: .05rem .45rem; border-radius: 9px; margin-left: .4rem; background: #eef; }
+  .badge.uncertain { background: #fff3cd; color: #7a5600; }
+  .meta { color: #777; font-size: .8rem; margin-left: .4rem; }
+</style>
+</head>
+<body>
+<h1>Smart Notes Assistant</h1>
+
+<form id="add-form">
+  <input id="note-text" type="text" placeholder="Write a note, e.g. Pay the electricity bill by the 28th" maxlength="2000">
+  <button type="submit">Save note</button>
+</form>
+<div id="add-msg" class="msg"></div>
+
+<h2>Search</h2>
+<form id="search-form">
+  <input id="query" type="text" placeholder="e.g. hotel, or what do I need to buy?">
+  <button type="submit">Search</button>
+</form>
+<div id="search-msg" class="msg"></div>
+<ul id="results"></ul>
+
+<h2>Notes</h2>
+<div class="filters" id="filters">
+  <button data-cat="" class="active">All</button>
+  <button data-cat="Study">Study</button>
+  <button data-cat="Money">Money</button>
+  <button data-cat="Travel">Travel</button>
+  <button data-cat="Shopping">Shopping</button>
+  <button data-cat="Uncertain">Uncertain</button>
+  <button id="load-starter" type="button" style="float:right">Load sample notes</button>
+</div>
+<div id="list-msg" class="msg"></div>
+<ul id="notes"></ul>
+
+<script>
+let currentCategory = "";
+
+function noteItem(n, extra = "") {
+  const li = document.createElement("li");
+  const id = document.createElement("span"); id.className = "id"; id.textContent = n.id;
+  const text = document.createElement("span"); text.textContent = n.text;
+  const cat = document.createElement("span"); cat.className = "badge"; cat.textContent = n.category;
+  li.append(id, text, cat);
+  if (n.uncertain) {
+    const u = document.createElement("span"); u.className = "badge uncertain";
+    u.textContent = "Uncertain"; u.title = `Model confidence ${Math.round(n.confidence * 100)}%`;
+    li.append(u);
+  }
+  if (extra) { const m = document.createElement("span"); m.className = "meta"; m.textContent = extra; li.append(m); }
+  return li;
+}
+
+async function loadNotes() {
+  const url = currentCategory ? `/notes?category=${encodeURIComponent(currentCategory)}` : "/notes";
+  const notes = await (await fetch(url)).json();
+  const ul = document.getElementById("notes"); ul.replaceChildren(...notes.map(n => noteItem(n)));
+  document.getElementById("list-msg").textContent = notes.length ? "" : "No notes here yet.";
+}
+
+document.getElementById("add-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = document.getElementById("note-text"), msg = document.getElementById("add-msg");
+  if (!input.value.trim()) { msg.className = "msg error"; msg.textContent = "Please write something before saving."; return; }
+  const r = await fetch("/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: input.value }) });
+  const data = await r.json();
+  if (!r.ok) { msg.className = "msg error"; msg.textContent = data.error || "Could not save the note."; return; }
+  msg.className = "msg";
+  msg.textContent = `Saved ${data.id} as ${data.category}` + (data.uncertain ? " (uncertain: it may fit no category)" : "") + ".";
+  input.value = ""; loadNotes();
+});
+
+document.getElementById("search-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = document.getElementById("query").value, msg = document.getElementById("search-msg");
+  const ul = document.getElementById("results");
+  if (!q.trim()) { msg.className = "msg error"; msg.textContent = "Type something to search for."; ul.replaceChildren(); return; }
+  const data = await (await fetch(`/search?q=${encodeURIComponent(q)}`)).json();
+  msg.className = "msg"; msg.textContent = data.message || `${data.results.length} result(s), best first`;
+  ul.replaceChildren(...data.results.map(n => noteItem(n, `score ${n.score}`)));
+});
+
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest("button[data-cat]"); if (!b) return;
+  document.querySelectorAll("#filters button[data-cat]").forEach(x => x.classList.toggle("active", x === b));
+  currentCategory = b.dataset.cat; loadNotes();
+});
+
+document.getElementById("load-starter").addEventListener("click", async () => {
+  const data = await (await fetch("/notes/load-starter", { method: "POST" })).json();
+  document.getElementById("list-msg").textContent = `Added ${data.added.length} sample notes, skipped ${data.skipped} already present.`;
+  loadNotes();
+});
+
+loadNotes();
+</script>
+</body>
+</html>

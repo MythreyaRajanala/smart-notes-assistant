@@ -1,0 +1,45 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+19 answerable queries (11 share no words with their target), 3 off-topic queries, 12 notes
+
+Embedding floor sweep (hybrid search)
+  floor  hit@3  hit@3 no-shared-words  off-topic returned nothing
+  0.20   1.00   1.00                   0/3
+  0.25   1.00   1.00                   2/3
+  0.30   0.89   0.82                   3/3
+  0.35   0.89   0.82                   3/3  <- used
+  0.40   0.63   0.36                   3/3
+  0.45   0.58   0.27                   3/3
+  0.50   0.53   0.18                   3/3
+
+Hit rate@3 by method (embedding floor 0.35)
+  method      hit@3  hit@3 no-shared-words  off-topic returned nothing
+  keyword     0.42   0.00                   3/3
+  embedding   0.84   0.82                   3/3
+  hybrid      0.89   0.82                   3/3
+
+Per-query top 3 (hybrid)
+  hit  'when is my flight?' expected ['N003'] got ['N003', 'N011']
+  hit  'hotel' expected ['N007'] got ['N007']
+  hit  'electricity bill' expected ['N002'] got ['N002']
+  hit  'Python test' expected ['N001'] got ['N001']
+  hit  'headphones' expected ['N008'] got ['N008']
+  hit  'what do I need to buy?' expected ['N004', 'N012'] got ['N004', 'N012']
+  hit  'rent' expected ['N010'] got ['N010']
+  hit  'statistics assignment deadline' expected ['N005'] got ['N005']
+  hit  'money transfer' expected ['N006'] got ['N006'] [no shared words]
+  hit  'groceries' expected ['N012'] got ['N012'] [no shared words]
+  hit  'train journey' expected ['N011'] got ['N011'] [no shared words]
+  hit  'airport' expected ['N003'] got ['N011', 'N003'] [no shared words]
+  hit  'exams and coursework' expected ['N001', 'N005', 'N009'] got ['N001'] [no shared words]
+  hit  'accommodation in Rajasthan' expected ['N007'] got ['N007'] [no shared words]
+  hit  'monthly payments' expected ['N002', 'N010'] got ['N010', 'N006'] [no shared words]
+  hit  'refund for a faulty product' expected ['N008'] got ['N008'] [no shared words]
+  hit  'science homework' expected ['N009', 'N005'] got ['N009'] [no shared words]
+  MISS 'gadget accessories' expected ['N004', 'N008'] got [] [no shared words]
+  MISS 'cash' expected ['N006'] got [] [no shared words]
+
+keyword misses: ['money transfer', 'groceries', 'train journey', 'airport', 'exams and coursework', 'accommodation in Rajasthan', 'monthly payments', 'refund for a faulty product', 'science homework', 'gadget accessories', 'cash']
+
+embedding misses: ['what do I need to buy?', 'gadget accessories', 'cash']
+
+Saved reports/search_report.json

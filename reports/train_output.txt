@@ -1,0 +1,53 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+train=156 (51 template groups)  validation=50  out-of-scope=12
+
+Baselines on validation
+  majority_label         accuracy=0.300  macro-F1=0.115
+  keyword_rules          accuracy=0.940  macro-F1=0.945
+
+Candidates (grouped 5-fold CV on train.csv picks settings and the winner)
+  naive_bayes          grouped-CV macro-F1=0.684 (plain CV 0.980)  validation accuracy=0.720 macro-F1=0.731  {'clf__alpha': 0.1}
+  linear_svm           grouped-CV macro-F1=0.612 (plain CV 0.967)  validation accuracy=0.680 macro-F1=0.711  {'clf__C': 10}
+  logreg_words         grouped-CV macro-F1=0.550 (plain CV 0.967)  validation accuracy=0.640 macro-F1=0.666  {'clf__C': 100}
+  logreg_words_chars   grouped-CV macro-F1=0.687 (plain CV 0.967)  validation accuracy=0.880 macro-F1=0.883  {'clf__C': 100}
+  logreg_embeddings    grouped-CV macro-F1=1.000 (plain CV 1.000)  validation accuracy=1.000 macro-F1=1.000  {'clf__C': 1}
+
+Chosen model (best grouped-CV macro-F1 with probabilities): logreg_embeddings
+
+Uncertain threshold sweep (top probability below threshold = uncertain)
+  threshold  train-OOF flagged  out-of-scope flagged  validation flagged
+  0.30           0%                33%                   0%
+  0.35           1%                58%                   0%
+  0.40           3%                92%                   0%  <- chosen
+  0.45           8%                92%                   2%
+  0.50          20%                92%                   2%
+  0.55          32%                92%                   4%
+  0.60          45%                92%                   8%
+  0.65          54%               100%                  20%
+  0.70          65%               100%                  40%
+  0.75          78%               100%                  66%
+  0.80          90%               100%                  76%
+  0.85          99%               100%                  94%
+  0.90         100%               100%                 100%
+
+Validation (logreg_embeddings): accuracy=1.000  macro-F1=1.000
+              precision    recall  f1-score   support
+
+       Study      1.000     1.000     1.000        15
+       Money      1.000     1.000     1.000        11
+      Travel      1.000     1.000     1.000        13
+    Shopping      1.000     1.000     1.000        11
+
+    accuracy                          1.000        50
+   macro avg      1.000     1.000     1.000        50
+weighted avg      1.000     1.000     1.000        50
+
+Confusion matrix (rows = true, columns = predicted): ['Study', 'Money', 'Travel', 'Shopping']
+  Study    [15, 0, 0, 0]
+  Money    [0, 11, 0, 0]
+  Travel   [0, 0, 13, 0]
+  Shopping [0, 0, 0, 11]
+
+Validation mistakes: 0
+
+Saved models\classifier.joblib and reports/train_report.json

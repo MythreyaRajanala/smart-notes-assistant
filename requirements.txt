@@ -1,0 +1,16 @@
+# Tested with Python 3.12 on Windows 11, CPU only.
+# The extra index gives the small CPU-only build of PyTorch (no GPU needed).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+sentence-transformers==6.3.0
+transformers==5.27.0
+regex==2026.1.15
+scikit-learn==1.7.2
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0
+fastapi==0.167.0
+pydantic==2.14.4
+uvicorn==0.56.0
+pytest==9.2.0
+httpx==0.29.0

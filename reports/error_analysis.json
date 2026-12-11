@@ -1,0 +1,278 @@
+{
+  "validation": [
+    {
+      "text": "Find out the return window for the water bottle.",
+      "expected": "Shopping",
+      "predicted": "Shopping",
+      "confidence": 0.4118,
+      "uncertain": false,
+      "probabilities": {
+        "Money": 0.2022,
+        "Shopping": 0.4118,
+        "Study": 0.2525,
+        "Travel": 0.1334
+      },
+      "words_pushing_prediction": [
+        [
+          "bottle.",
+          0.177
+        ],
+        [
+          "for",
+          0.05
+        ],
+        [
+          "return",
+          0.041
+        ],
+        [
+          "water",
+          0.041
+        ]
+      ],
+      "nearest_training_notes": [
+        [
+          0.556,
+          "Shopping",
+          "Add a water bottle to my shopping list."
+        ],
+        [
+          0.477,
+          "Shopping",
+          "The delivery of my water bottle is delayed."
+        ],
+        [
+          0.36,
+          "Shopping",
+          "Return the damaged backpack to the store."
+        ]
+      ]
+    }
+  ],
+  "out_of_scope_missed": [
+    {
+      "text": "Charge the power bank tonight.",
+      "expected": "(none)",
+      "predicted": "Money",
+      "confidence": 0.6037,
+      "uncertain": false,
+      "probabilities": {
+        "Money": 0.6037,
+        "Shopping": 0.1488,
+        "Study": 0.1054,
+        "Travel": 0.1421
+      },
+      "words_pushing_prediction": [
+        [
+          "bank",
+          0.184
+        ],
+        [
+          "Charge",
+          0.037
+        ],
+        [
+          "the",
+          0.017
+        ],
+        [
+          "tonight.",
+          -0.031
+        ]
+      ],
+      "nearest_training_notes": [
+        [
+          0.611,
+          "Money",
+          "Pay the electricity bill by Saturday."
+        ],
+        [
+          0.608,
+          "Money",
+          "Pay the electricity bill by Monday."
+        ],
+        [
+          0.604,
+          "Money",
+          "Pay the electricity bill by Sunday."
+        ]
+      ]
+    }
+  ],
+  "extra_notes": {
+    "accuracy": 1.0,
+    "flagged": 0.0833,
+    "cases": [
+      {
+        "text": "Email the TA about the late submission.",
+        "expected": "Study",
+        "predicted": "Study",
+        "confidence": 0.3406,
+        "uncertain": true,
+        "probabilities": {
+          "Money": 0.2326,
+          "Shopping": 0.2288,
+          "Study": 0.3406,
+          "Travel": 0.198
+        },
+        "words_pushing_prediction": [
+          [
+            "submission.",
+            0.087
+          ],
+          [
+            "about",
+            -0.002
+          ],
+          [
+            "the",
+            -0.013
+          ],
+          [
+            "the",
+            -0.015
+          ]
+        ],
+        "nearest_training_notes": [
+          [
+            0.359,
+            "Shopping",
+            "The delivery of my keyboard is delayed."
+          ],
+          [
+            0.358,
+            "Shopping",
+            "The delivery of my backpack is delayed."
+          ],
+          [
+            0.351,
+            "Shopping",
+            "Check whether the online order has shipped."
+          ]
+        ]
+      },
+      {
+        "text": "Renew my passport before the trip.",
+        "expected": "Travel",
+        "predicted": "Travel",
+        "confidence": 0.3159,
+        "uncertain": true,
+        "probabilities": {
+          "Money": 0.2926,
+          "Shopping": 0.2804,
+          "Study": 0.1112,
+          "Travel": 0.3159
+        },
+        "words_pushing_prediction": [
+          [
+            "trip.",
+            0.1
+          ],
+          [
+            "the",
+            0.028
+          ],
+          [
+            "passport",
+            -0.008
+          ],
+          [
+            "before",
+            -0.009
+          ]
+        ],
+        "nearest_training_notes": [
+          [
+            0.653,
+            "Travel",
+            "Remember to carry my passport to the airport."
+          ],
+          [
+            0.414,
+            "Travel",
+            "Check baggage allowance before flying."
+          ],
+          [
+            0.368,
+            "Shopping",
+            "Use the discount coupon for the backpack."
+          ]
+        ]
+      }
+    ]
+  },
+  "long_note_experiment": [
+    {
+      "repeats": 1,
+      "chars": 14,
+      "whole": [
+        "Money",
+        0.5671
+      ],
+      "split": [
+        "Money",
+        0.5671
+      ]
+    },
+    {
+      "repeats": 5,
+      "chars": 70,
+      "whole": [
+        "Money",
+        0.6511
+      ],
+      "split": [
+        "Money",
+        0.5671
+      ]
+    },
+    {
+      "repeats": 10,
+      "chars": 140,
+      "whole": [
+        "Money",
+        0.5972
+      ],
+      "split": [
+        "Money",
+        0.5671
+      ]
+    },
+    {
+      "repeats": 20,
+      "chars": 280,
+      "whole": [
+        "Money",
+        0.5133
+      ],
+      "split": [
+        "Money",
+        0.5671
+      ]
+    },
+    {
+      "repeats": 40,
+      "chars": 560,
+      "whole": [
+        "Money",
+        0.4261
+      ],
+      "split": [
+        "Money",
+        0.5671
+      ]
+    },
+    {
+      "repeats": 70,
+      "chars": 980,
+      "whole": [
+        "Study",
+        0.362
+      ],
+      "split": [
+        "Money",
+        0.5671
+      ]
+    }
+  ]
+}
