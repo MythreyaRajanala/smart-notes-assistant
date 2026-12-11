@@ -11,14 +11,23 @@ Everything runs on a laptop CPU. No paid service, API key or GPU is needed.
 
 ## 1. Install
 
-You need Python 3.10 to 3.12 (tested on 3.12, Windows 11).
+You need **Python 3.12** (tested on 3.12.10, Windows 11). Python 3.13 and 3.14 are not supported: the pinned versions of PyTorch and scikit-learn have no wheels for them. If your default `python` is a different version, create the environment with 3.12 explicitly.
+
+Windows (PowerShell or cmd). There's no need to activate the environment, because every command calls its Python directly:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+macOS / Linux:
 
 ```bash
-python -m venv .venv
-# Windows:      .venv\Scripts\activate
-# macOS/Linux:  source .venv/bin/activate
-pip install -r requirements.txt
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 ```
+
+In the commands below, `python` means `.venv\Scripts\python` on Windows or `.venv/bin/python` on macOS/Linux. If you prefer, activate the environment and type `python` as usual.
 
 `requirements.txt` installs the CPU-only build of PyTorch (about 200 MB). On first use, the embedding model (about 90 MB) is downloaded from Hugging Face and cached, so the first run needs internet.
 
@@ -33,7 +42,7 @@ This prints the baselines, the five candidate models, the Uncertain-threshold ta
 ## 3. Start the app and the `/classify` API
 
 ```bash
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 - Web page: <http://127.0.0.1:8000>
@@ -71,7 +80,7 @@ Loading twice adds nothing, because IDs already present are skipped. Notes you a
 ## 6. Tests and evaluations
 
 ```bash
-pytest                                        # 18 tests: /classify, invalid input, persistence, starter IDs, filter, search
+python -m pytest                              # 18 tests: /classify, invalid input, persistence, starter IDs, filter, search
 python eval_search.py                         # search hit rate@3: keyword vs embeddings vs hybrid
 python analyze_errors.py                      # mistakes, with the words and training notes behind them
 python -X utf8 examples/test_api.py --url http://127.0.0.1:8000/classify   # the pack's format checker (server running)
