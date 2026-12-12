@@ -7,6 +7,7 @@ python train.py           # classifier, baselines, Uncertain threshold  -> repor
 python analyze_errors.py  # mistakes and evidence                        -> reports/error_analysis.json
 python eval_search.py     # search hit rate@3                            -> reports/search_report.json
 python evaluate_api.py --url http://127.0.0.1:8000/classify   # same numbers through the live API
+python stress_test.py      # extra: 50 messy notes, where the model breaks -> reports/stress_report.json
 ```
 
 ## Dataset and training
@@ -117,8 +118,67 @@ Confidence falls as the note grows and the label flips at 70 repeats. MiniLM rea
    - sentence embeddings instead of word counts: grouped CV 1.000, validation 1.000. **Helped most**, and became the model.
 2. **Long notes (fix for mistake 2).** Reasoning: the embedding model truncates long input, and every training note is a single sentence. So I split a note into sentences, embed each, and average the vectors (`SentenceEmbedder` in `app/embeddings.py`). It changes nothing for one-sentence notes: grouped CV and validation are identical. "Pay the rent." × 70 went from **Study 0.36 to Money 0.57**. **It worked** for repeated or multi-sentence notes. A single very long sentence would still be truncated.
 
+## Stress test: where the model breaks (not part of the graded numbers)
+
+The 100% validation score raised a fair question: is the model really that good, or is the validation set easy? To find out, I wrote 50 deliberately messy notes in `data/stress_test_notes.csv` and **labelled them before running any model**. They include typos, Hinglish, one-word notes, casual phrasing, notes that mix two categories, misleading keywords, and notes that fit no category (labelled `None`). Nothing here was used for training or for choosing any setting; the model, the threshold and every number above are unchanged. Reproduce with `python stress_test.py` (output in `reports/stress_output.txt` and `reports/stress_report.json`).
+
+Mixed-category labels follow `CATEGORY_GUIDE.md` (main purpose), but several are genuinely arguable ("Buy a suitcase for the Kerala trip": Shopping or Travel?), so treat those rows as ambiguous.
+
+**On the 38 notes that fit a category:**
+
+| Approach | Accuracy | Macro-F1 |
+| --- | ---: | ---: |
+| Keyword baseline | 0.526 | 0.486 |
+| Trained model | **0.658** | **0.639** |
+
+| Category | Precision | Recall | F1 | Notes |
+| --- | ---: | ---: | ---: | ---: |
+| Study | 0.750 | 0.667 | 0.706 | 9 |
+| Money | 0.857 | 0.600 | 0.706 | 10 |
+| Travel | 0.625 | 0.833 | 0.714 | 12 |
+| Shopping | 0.429 | 0.429 | 0.429 | 7 |
+
+Confusion matrix (rows = true, columns = predicted):
+
+| | Study | Money | Travel | Shopping |
+| --- | ---: | ---: | ---: | ---: |
+| **Study** | 6 | 0 | 2 | 1 |
+| **Money** | 0 | 6 | 2 | 2 |
+| **Travel** | 0 | 1 | 10 | 1 |
+| **Shopping** | 2 | 0 | 2 | 3 |
+
+Travel is the model's default when it is unsure: 6 of the 13 errors go to Travel. Shopping is the weakest category.
+
+**Uncertain flag on messy notes (threshold 0.40):**
+- It flagged 7 of the 13 wrong predictions. On notes it did *not* flag, accuracy is 76%, against 66% overall, so the flag does point at its own mistakes.
+- It also flagged 34% of correct in-scope notes (on validation: 0%). Messy text lowers confidence even when the answer is right.
+- It flagged 8 of 12 notes that fit no category (67%, against 92% on the pack's out-of-scope notes).
+
+**By type of note:**
+
+| Type | Notes | Model right | Keyword baseline right | Flagged Uncertain |
+| --- | ---: | ---: | ---: | ---: |
+| Typos ("bok flite to mumbai") | 8 | 6/8 | 3/8 | 4/8 |
+| Hinglish ("bijli ka bill bharna hai") | 6 | 3/6 | **5/6** | 0/6 |
+| One word ("EMI", "tickets") | 6 | 4/6 | 4/6 | 2/6 |
+| Casual ("need new sneakers fr") | 6 | 6/6 | 4/6 | 1/6 |
+| Mixed categories ("Buy textbooks for the new semester") | 8 | 4/8 | 3/8 | 2/8 |
+| Misleading words ("Bank on the bus being late") | 4 in scope + 2 none | 2/4 | 1/4 | 4/6 |
+| Fit no category ("Gym at 6 AM") | 10 | - | - | 8/10 |
+
+**The main failure patterns, and why:**
+1. **Hinglish (3/6, worse than keywords).** MiniLM was trained on English. Hindi words such as "bijli" (electricity), "padhai" (studying) and "lena" (to buy) carry no meaning for it, so "bijli ka bill bharna hai" went to Travel. The keyword rules got 5/6 only because English words like "bill", "test" and "rent" survive inside the Hinglish. It is also never flagged, so it is confidently wrong. A multilingual embedding model would be the fix.
+2. **Mixed categories follow the context word, not the action.** "Buy a suitcase for the Kerala trip" went to Travel (0.67) and "Buy textbooks for the new semester" went to Study. The training data has one clean purpose per note, so the model never learned that "buy" usually decides the category. Some of these labels are debatable.
+3. **Money without bill words drifts to Shopping.** "Save up for a new phone" and "Get travel insurance for the Europe trip" went to Shopping, because "phone" and "trip" outweigh "save" and "insurance". Both were flagged, so the app would show them as Uncertain.
+4. **Word traps for notes that fit no category.** "Learn to cook pasta from a tutorial" was labelled Study (0.52) because of "tutorial", and "Test drive the new car" was labelled Study because of "test". "Watch the cricket match tonight" went to Travel (0.46). This is the same weakness as "Charge the power bank" in the error analysis: the model has never seen a note that fits no category, so it cannot learn what "none" looks like.
+5. **One-word notes are a guess.** "EMI" went to Travel, and "tickets" went to Shopping (it could be either). With one word there is little meaning to embed.
+6. **Typos mostly survive.** 6 of 8 were correct, much better than the keyword rules (3/8), because MiniLM's word pieces still recognise "flite" or "electricty". Confidence drops, though, so half were flagged.
+
+**What this means:** on clean notes like the pack's, the model is near perfect. On messy real-world notes it is about 66% right, still ahead of the keyword baseline at 53%, and the Uncertain flag catches about half of its mistakes. The 100% validation score reflects an easy, clean validation set, not a perfect model.
+
 ## What I would improve next
 
+- Use a multilingual embedding model (for Hinglish) and add messy, mixed-purpose training notes; the stress test shows these are the biggest gaps.
 - Collect real notes that fit no category and train a fifth "Other" class (keeping some aside for testing), instead of relying only on a probability threshold. That should fix the "power bank" kind of mistake.
 - Add a small reranker for search, as Evernote does, so the floor can be lower without letting off-topic results through.
 - Recognise dates ("Friday", "by the 28th") so notes can be sorted by when they are due.
@@ -128,4 +188,4 @@ Confidence falls as the note grows and the label flips at 70 repeats. MiniLM rea
 - The data is small and synthetic. Validation has 50 notes built from about 20 templates of 1 to 4 notes each, so one wrong template can move accuracy by up to 8 points. The 100% score shows the model handles these templates; it does not prove real-world reliability.
 - The threshold and the search floor were tuned on the same small sets they are reported on (12 out-of-scope notes, 22 queries), so those numbers are optimistic.
 - The classifier and search depend on the 90 MB MiniLM model, which is downloaded once on first run. Without internet on first run, the app cannot start.
-- English only. The embedding model is weak on Hindi or mixed-language notes.
+- English only. On Hinglish notes the model got 3 of 6 right, and it never flagged them (see the stress test).

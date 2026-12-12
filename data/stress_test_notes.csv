@@ -1,0 +1,51 @@
+text,category,kind
+revise for teh maths exm tmrw,Study,typo
+pay electricty bil b4 friday,Money,typo
+bok flite to mumbai,Travel,typo
+by new hedphones,Shopping,typo
+submitt assignmnt by 5pm,Study,typo
+transfr 500 to savngs,Money,typo
+hotle check in at 2,Travel,typo
+oder groceris online,Shopping,typo
+kal physics ka test hai,Study,hinglish
+bijli ka bill bharna hai,Money,hinglish
+Goa ki train kal subah hai,Travel,hinglish
+mummy ke liye saree lena hai,Shopping,hinglish
+padhai karni hai tonight,Study,hinglish
+rent bhejna hai landlord ko,Money,hinglish
+exam,Study,short
+EMI,Money,short
+flight,Travel,short
+milk,Shopping,short
+quiz,Study,short
+tickets,Travel,short
+gotta grind DSA before placements,Study,casual
+ugh need to clear my credit card dues asap,Money,casual
+road trip w the gang this sat!!,Travel,casual
+need new sneakers fr,Shopping,casual
+cab to airport 4am dont forget,Travel,casual
+splurged too much this month cut back,Money,casual
+Book train to the exam centre in Pune,Travel,mixed
+Pay the hostel fee for next semester,Money,mixed
+Buy textbooks for the new semester,Shopping,mixed
+Pay for the flight tickets to Goa,Travel,mixed
+Buy a suitcase for the Kerala trip,Shopping,mixed
+Get travel insurance for the Europe trip,Money,mixed
+Study the Delhi metro map before the trip,Travel,mixed
+Save up for a new phone,Money,mixed
+Charge the power bank before the flight,Travel,misleading
+Return the library book on time,Study,misleading
+Check the exam hall ticket,Study,misleading
+Bank on the bus being late,Travel,misleading
+Learn to cook pasta from a tutorial,None,misleading
+Test drive the new car on Saturday,None,misleading
+Book a doctor's appointment,None,out_of_scope
+Water the plants every morning,None,out_of_scope
+Gym at 6 AM,None,out_of_scope
+Call the plumber about the leaking tap,None,out_of_scope
+Wish Ananya happy birthday,None,out_of_scope
+Watch the cricket match tonight,None,out_of_scope
+Renew my driving licence,None,out_of_scope
+Fix the wifi router,None,out_of_scope
+Meditate for ten minutes,None,out_of_scope
+Plan Diwali decorations with family,None,out_of_scope

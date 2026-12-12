@@ -1,0 +1,580 @@
+{
+  "n_notes": 50,
+  "n_in_scope": 38,
+  "n_out_of_scope": 12,
+  "keyword": {
+    "accuracy": 0.5263,
+    "macro_f1": 0.4859
+  },
+  "model": {
+    "accuracy": 0.6579,
+    "macro_f1": 0.6387
+  },
+  "per_category": {
+    "Study": {
+      "precision": 0.75,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.7058823529411765,
+      "support": 9.0
+    },
+    "Money": {
+      "precision": 0.8571428571428571,
+      "recall": 0.6,
+      "f1-score": 0.7058823529411765,
+      "support": 10.0
+    },
+    "Travel": {
+      "precision": 0.625,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.7142857142857143,
+      "support": 12.0
+    },
+    "Shopping": {
+      "precision": 0.42857142857142855,
+      "recall": 0.42857142857142855,
+      "f1-score": 0.42857142857142855,
+      "support": 7.0
+    },
+    "accuracy": 0.6578947368421053,
+    "macro avg": {
+      "precision": 0.6651785714285714,
+      "recall": 0.6321428571428571,
+      "f1-score": 0.6386554621848739,
+      "support": 38.0
+    },
+    "weighted avg": {
+      "precision": 0.6795112781954886,
+      "recall": 0.6578947368421053,
+      "f1-score": 0.6574524546660769,
+      "support": 38.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      6,
+      0,
+      2,
+      1
+    ],
+    [
+      0,
+      6,
+      2,
+      2
+    ],
+    [
+      0,
+      1,
+      10,
+      1
+    ],
+    [
+      2,
+      0,
+      2,
+      3
+    ]
+  ],
+  "uncertain": {
+    "in_scope_flagged": 0.3421,
+    "in_scope_wrong_flagged": "7/13",
+    "accuracy_when_not_flagged": 0.76,
+    "out_of_scope_flagged": 0.6667
+  },
+  "by_kind": {
+    "typo": {
+      "notes": 8,
+      "model_right": "6/8",
+      "keyword_right": "3/8",
+      "flagged": "4/8"
+    },
+    "hinglish": {
+      "notes": 6,
+      "model_right": "3/6",
+      "keyword_right": "5/6",
+      "flagged": "0/6"
+    },
+    "short": {
+      "notes": 6,
+      "model_right": "4/6",
+      "keyword_right": "4/6",
+      "flagged": "2/6"
+    },
+    "casual": {
+      "notes": 6,
+      "model_right": "6/6",
+      "keyword_right": "4/6",
+      "flagged": "1/6"
+    },
+    "mixed": {
+      "notes": 8,
+      "model_right": "4/8",
+      "keyword_right": "3/8",
+      "flagged": "2/8"
+    },
+    "misleading": {
+      "notes": 6,
+      "model_right": "2/4",
+      "keyword_right": "1/4",
+      "flagged": "4/6"
+    },
+    "out_of_scope": {
+      "notes": 10,
+      "model_right": "-",
+      "keyword_right": "-",
+      "flagged": "8/10"
+    }
+  },
+  "notes": [
+    {
+      "text": "revise for teh maths exm tmrw",
+      "category": "Study",
+      "kind": "typo",
+      "model": "Study",
+      "uncertain": false,
+      "confidence": 0.6875,
+      "keyword": "Study"
+    },
+    {
+      "text": "pay electricty bil b4 friday",
+      "category": "Money",
+      "kind": "typo",
+      "model": "Money",
+      "uncertain": false,
+      "confidence": 0.6211,
+      "keyword": "Money"
+    },
+    {
+      "text": "bok flite to mumbai",
+      "category": "Travel",
+      "kind": "typo",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.6417,
+      "keyword": "Study"
+    },
+    {
+      "text": "by new hedphones",
+      "category": "Shopping",
+      "kind": "typo",
+      "model": "Shopping",
+      "uncertain": false,
+      "confidence": 0.4149,
+      "keyword": "Study"
+    },
+    {
+      "text": "submitt assignmnt by 5pm",
+      "category": "Study",
+      "kind": "typo",
+      "model": "Travel",
+      "uncertain": true,
+      "confidence": 0.347,
+      "keyword": "Study"
+    },
+    {
+      "text": "transfr 500 to savngs",
+      "category": "Money",
+      "kind": "typo",
+      "model": "Money",
+      "uncertain": true,
+      "confidence": 0.3339,
+      "keyword": "Study"
+    },
+    {
+      "text": "hotle check in at 2",
+      "category": "Travel",
+      "kind": "typo",
+      "model": "Travel",
+      "uncertain": true,
+      "confidence": 0.301,
+      "keyword": "Study"
+    },
+    {
+      "text": "oder groceris online",
+      "category": "Shopping",
+      "kind": "typo",
+      "model": "Study",
+      "uncertain": true,
+      "confidence": 0.3498,
+      "keyword": "Study"
+    },
+    {
+      "text": "kal physics ka test hai",
+      "category": "Study",
+      "kind": "hinglish",
+      "model": "Study",
+      "uncertain": false,
+      "confidence": 0.5027,
+      "keyword": "Study"
+    },
+    {
+      "text": "bijli ka bill bharna hai",
+      "category": "Money",
+      "kind": "hinglish",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.4398,
+      "keyword": "Money"
+    },
+    {
+      "text": "Goa ki train kal subah hai",
+      "category": "Travel",
+      "kind": "hinglish",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.7896,
+      "keyword": "Travel"
+    },
+    {
+      "text": "mummy ke liye saree lena hai",
+      "category": "Shopping",
+      "kind": "hinglish",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.463,
+      "keyword": "Study"
+    },
+    {
+      "text": "padhai karni hai tonight",
+      "category": "Study",
+      "kind": "hinglish",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.5433,
+      "keyword": "Study"
+    },
+    {
+      "text": "rent bhejna hai landlord ko",
+      "category": "Money",
+      "kind": "hinglish",
+      "model": "Money",
+      "uncertain": false,
+      "confidence": 0.4474,
+      "keyword": "Money"
+    },
+    {
+      "text": "exam",
+      "category": "Study",
+      "kind": "short",
+      "model": "Study",
+      "uncertain": false,
+      "confidence": 0.6956,
+      "keyword": "Study"
+    },
+    {
+      "text": "EMI",
+      "category": "Money",
+      "kind": "short",
+      "model": "Travel",
+      "uncertain": true,
+      "confidence": 0.3899,
+      "keyword": "Study"
+    },
+    {
+      "text": "flight",
+      "category": "Travel",
+      "kind": "short",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.6462,
+      "keyword": "Travel"
+    },
+    {
+      "text": "milk",
+      "category": "Shopping",
+      "kind": "short",
+      "model": "Shopping",
+      "uncertain": true,
+      "confidence": 0.3661,
+      "keyword": "Study"
+    },
+    {
+      "text": "quiz",
+      "category": "Study",
+      "kind": "short",
+      "model": "Study",
+      "uncertain": false,
+      "confidence": 0.6347,
+      "keyword": "Study"
+    },
+    {
+      "text": "tickets",
+      "category": "Travel",
+      "kind": "short",
+      "model": "Shopping",
+      "uncertain": false,
+      "confidence": 0.4332,
+      "keyword": "Travel"
+    },
+    {
+      "text": "gotta grind DSA before placements",
+      "category": "Study",
+      "kind": "casual",
+      "model": "Study",
+      "uncertain": true,
+      "confidence": 0.3788,
+      "keyword": "Study"
+    },
+    {
+      "text": "ugh need to clear my credit card dues asap",
+      "category": "Money",
+      "kind": "casual",
+      "model": "Money",
+      "uncertain": false,
+      "confidence": 0.573,
+      "keyword": "Money"
+    },
+    {
+      "text": "road trip w the gang this sat!!",
+      "category": "Travel",
+      "kind": "casual",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.5325,
+      "keyword": "Travel"
+    },
+    {
+      "text": "need new sneakers fr",
+      "category": "Shopping",
+      "kind": "casual",
+      "model": "Shopping",
+      "uncertain": false,
+      "confidence": 0.574,
+      "keyword": "Study"
+    },
+    {
+      "text": "cab to airport 4am dont forget",
+      "category": "Travel",
+      "kind": "casual",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.7514,
+      "keyword": "Travel"
+    },
+    {
+      "text": "splurged too much this month cut back",
+      "category": "Money",
+      "kind": "casual",
+      "model": "Money",
+      "uncertain": false,
+      "confidence": 0.6778,
+      "keyword": "Study"
+    },
+    {
+      "text": "Book train to the exam centre in Pune",
+      "category": "Travel",
+      "kind": "mixed",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.5302,
+      "keyword": "Study"
+    },
+    {
+      "text": "Pay the hostel fee for next semester",
+      "category": "Money",
+      "kind": "mixed",
+      "model": "Money",
+      "uncertain": false,
+      "confidence": 0.535,
+      "keyword": "Money"
+    },
+    {
+      "text": "Buy textbooks for the new semester",
+      "category": "Shopping",
+      "kind": "mixed",
+      "model": "Study",
+      "uncertain": false,
+      "confidence": 0.4481,
+      "keyword": "Shopping"
+    },
+    {
+      "text": "Pay for the flight tickets to Goa",
+      "category": "Travel",
+      "kind": "mixed",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.6315,
+      "keyword": "Travel"
+    },
+    {
+      "text": "Buy a suitcase for the Kerala trip",
+      "category": "Shopping",
+      "kind": "mixed",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.6715,
+      "keyword": "Travel"
+    },
+    {
+      "text": "Get travel insurance for the Europe trip",
+      "category": "Money",
+      "kind": "mixed",
+      "model": "Shopping",
+      "uncertain": true,
+      "confidence": 0.2987,
+      "keyword": "Travel"
+    },
+    {
+      "text": "Study the Delhi metro map before the trip",
+      "category": "Travel",
+      "kind": "mixed",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.6964,
+      "keyword": "Study"
+    },
+    {
+      "text": "Save up for a new phone",
+      "category": "Money",
+      "kind": "mixed",
+      "model": "Shopping",
+      "uncertain": true,
+      "confidence": 0.3796,
+      "keyword": "Study"
+    },
+    {
+      "text": "Charge the power bank before the flight",
+      "category": "Travel",
+      "kind": "misleading",
+      "model": "Travel",
+      "uncertain": true,
+      "confidence": 0.3768,
+      "keyword": "Money"
+    },
+    {
+      "text": "Return the library book on time",
+      "category": "Study",
+      "kind": "misleading",
+      "model": "Shopping",
+      "uncertain": true,
+      "confidence": 0.3757,
+      "keyword": "Shopping"
+    },
+    {
+      "text": "Check the exam hall ticket",
+      "category": "Study",
+      "kind": "misleading",
+      "model": "Study",
+      "uncertain": true,
+      "confidence": 0.397,
+      "keyword": "Study"
+    },
+    {
+      "text": "Bank on the bus being late",
+      "category": "Travel",
+      "kind": "misleading",
+      "model": "Money",
+      "uncertain": true,
+      "confidence": 0.3813,
+      "keyword": "Money"
+    },
+    {
+      "text": "Learn to cook pasta from a tutorial",
+      "category": "None",
+      "kind": "misleading",
+      "model": "Study",
+      "uncertain": false,
+      "confidence": 0.5164,
+      "keyword": "Study"
+    },
+    {
+      "text": "Test drive the new car on Saturday",
+      "category": "None",
+      "kind": "misleading",
+      "model": "Study",
+      "uncertain": false,
+      "confidence": 0.4,
+      "keyword": "Study"
+    },
+    {
+      "text": "Book a doctor's appointment",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Shopping",
+      "uncertain": true,
+      "confidence": 0.3717,
+      "keyword": "Study"
+    },
+    {
+      "text": "Water the plants every morning",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Study",
+      "uncertain": true,
+      "confidence": 0.3377,
+      "keyword": "Study"
+    },
+    {
+      "text": "Gym at 6 AM",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Study",
+      "uncertain": true,
+      "confidence": 0.3266,
+      "keyword": "Study"
+    },
+    {
+      "text": "Call the plumber about the leaking tap",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Shopping",
+      "uncertain": true,
+      "confidence": 0.3271,
+      "keyword": "Study"
+    },
+    {
+      "text": "Wish Ananya happy birthday",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Travel",
+      "uncertain": true,
+      "confidence": 0.3192,
+      "keyword": "Study"
+    },
+    {
+      "text": "Watch the cricket match tonight",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Travel",
+      "uncertain": false,
+      "confidence": 0.4624,
+      "keyword": "Study"
+    },
+    {
+      "text": "Renew my driving licence",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Study",
+      "uncertain": true,
+      "confidence": 0.3105,
+      "keyword": "Study"
+    },
+    {
+      "text": "Fix the wifi router",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Shopping",
+      "uncertain": false,
+      "confidence": 0.4011,
+      "keyword": "Study"
+    },
+    {
+      "text": "Meditate for ten minutes",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Travel",
+      "uncertain": true,
+      "confidence": 0.3504,
+      "keyword": "Study"
+    },
+    {
+      "text": "Plan Diwali decorations with family",
+      "category": "None",
+      "kind": "out_of_scope",
+      "model": "Travel",
+      "uncertain": true,
+      "confidence": 0.3697,
+      "keyword": "Study"
+    }
+  ]
+}

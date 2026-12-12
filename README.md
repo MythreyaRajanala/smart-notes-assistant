@@ -83,6 +83,7 @@ Loading twice adds nothing, because IDs already present are skipped. Notes you a
 python -m pytest                              # 18 tests: /classify, invalid input, persistence, starter IDs, filter, search
 python eval_search.py                         # search hit rate@3: keyword vs embeddings vs hybrid
 python analyze_errors.py                      # mistakes, with the words and training notes behind them
+python stress_test.py                         # 50 messy notes (typos, Hinglish, mixed): where the model breaks
 python -X utf8 examples/test_api.py --url http://127.0.0.1:8000/classify   # the pack's format checker (server running)
 python evaluate_api.py --url http://127.0.0.1:8000/classify                # validation re-scored through the live API
 ```
