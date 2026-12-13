@@ -78,7 +78,8 @@
     }
   },
   "chosen_model": "logreg_embeddings",
-  "threshold": 0.4,
+  "rule_threshold": 0.4,
+  "threshold": 0.5,
   "threshold_sweep": [
     {
       "threshold": 0.3,

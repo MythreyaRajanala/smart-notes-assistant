@@ -21,43 +21,43 @@ Confusion matrix (rows = true, columns = predicted): ['Study', 'Money', 'Travel'
   Travel   [0, 1, 10, 1]
   Shopping [2, 0, 2, 3]
 
-Uncertain flag (threshold 0.4)
-  in-scope notes flagged:            34%
-  in-scope mistakes that were flagged: 7/13
-  accuracy on notes NOT flagged:     76%
-  out-of-scope notes flagged:        67%
+Uncertain flag (threshold 0.5)
+  in-scope notes flagged:            50%
+  in-scope mistakes that were flagged: 11/13
+  accuracy on notes NOT flagged:     89%
+  out-of-scope notes flagged:        92%
 
 By type of note
   type          notes  model right  keyword right  flagged uncertain
-  typo              8          6/8            3/8                4/8
-  hinglish          6          3/6            5/6                0/6
-  short             6          4/6            4/6                2/6
+  typo              8          6/8            3/8                5/8
+  hinglish          6          3/6            5/6                3/6
+  short             6          4/6            4/6                3/6
   casual            6          6/6            4/6                1/6
-  mixed             8          4/8            3/8                2/8
-  misleading        6          2/4            1/4                4/6
-  out_of_scope     10            -              -               8/10
+  mixed             8          4/8            3/8                3/8
+  misleading        6          2/4            1/4                5/6
+  out_of_scope     10            -              -              10/10
 
 Every note (X = wrong category, U = flagged uncertain)
       0.69 Study    (true Study     typo        ) revise for teh maths exm tmrw
       0.62 Money    (true Money     typo        ) pay electricty bil b4 friday
       0.64 Travel   (true Travel    typo        ) bok flite to mumbai
-      0.41 Shopping (true Shopping  typo        ) by new hedphones
+    U 0.41 Shopping (true Shopping  typo        ) by new hedphones
   X U 0.35 Travel   (true Study     typo        ) submitt assignmnt by 5pm
     U 0.33 Money    (true Money     typo        ) transfr 500 to savngs
     U 0.30 Travel   (true Travel    typo        ) hotle check in at 2
   X U 0.35 Study    (true Shopping  typo        ) oder groceris online
       0.50 Study    (true Study     hinglish    ) kal physics ka test hai
-  X   0.44 Travel   (true Money     hinglish    ) bijli ka bill bharna hai
+  X U 0.44 Travel   (true Money     hinglish    ) bijli ka bill bharna hai
       0.79 Travel   (true Travel    hinglish    ) Goa ki train kal subah hai
-  X   0.46 Travel   (true Shopping  hinglish    ) mummy ke liye saree lena hai
+  X U 0.46 Travel   (true Shopping  hinglish    ) mummy ke liye saree lena hai
   X   0.54 Travel   (true Study     hinglish    ) padhai karni hai tonight
-      0.45 Money    (true Money     hinglish    ) rent bhejna hai landlord ko
+    U 0.45 Money    (true Money     hinglish    ) rent bhejna hai landlord ko
       0.70 Study    (true Study     short       ) exam
   X U 0.39 Travel   (true Money     short       ) EMI
       0.65 Travel   (true Travel    short       ) flight
     U 0.37 Shopping (true Shopping  short       ) milk
       0.63 Study    (true Study     short       ) quiz
-  X   0.43 Shopping (true Travel    short       ) tickets
+  X U 0.43 Shopping (true Travel    short       ) tickets
     U 0.38 Study    (true Study     casual      ) gotta grind DSA before placements
       0.57 Money    (true Money     casual      ) ugh need to clear my credit card dues asap
       0.53 Travel   (true Travel    casual      ) road trip w the gang this sat!!
@@ -66,7 +66,7 @@ Every note (X = wrong category, U = flagged uncertain)
       0.68 Money    (true Money     casual      ) splurged too much this month cut back
       0.53 Travel   (true Travel    mixed       ) Book train to the exam centre in Pune
       0.54 Money    (true Money     mixed       ) Pay the hostel fee for next semester
-  X   0.45 Study    (true Shopping  mixed       ) Buy textbooks for the new semester
+  X U 0.45 Study    (true Shopping  mixed       ) Buy textbooks for the new semester
       0.63 Travel   (true Travel    mixed       ) Pay for the flight tickets to Goa
   X   0.67 Travel   (true Shopping  mixed       ) Buy a suitcase for the Kerala trip
   X U 0.30 Shopping (true Money     mixed       ) Get travel insurance for the Europe trip
@@ -77,15 +77,15 @@ Every note (X = wrong category, U = flagged uncertain)
     U 0.40 Study    (true Study     misleading  ) Check the exam hall ticket
   X U 0.38 Money    (true Travel    misleading  ) Bank on the bus being late
    !  0.52 Study    (true None      misleading  ) Learn to cook pasta from a tutorial
-   !  0.40 Study    (true None      misleading  ) Test drive the new car on Saturday
+    U 0.40 Study    (true None      misleading  ) Test drive the new car on Saturday
     U 0.37 Shopping (true None      out_of_scope) Book a doctor's appointment
     U 0.34 Study    (true None      out_of_scope) Water the plants every morning
     U 0.33 Study    (true None      out_of_scope) Gym at 6 AM
     U 0.33 Shopping (true None      out_of_scope) Call the plumber about the leaking tap
     U 0.32 Travel   (true None      out_of_scope) Wish Ananya happy birthday
-   !  0.46 Travel   (true None      out_of_scope) Watch the cricket match tonight
+    U 0.46 Travel   (true None      out_of_scope) Watch the cricket match tonight
     U 0.31 Study    (true None      out_of_scope) Renew my driving licence
-   !  0.40 Shopping (true None      out_of_scope) Fix the wifi router
+    U 0.40 Shopping (true None      out_of_scope) Fix the wifi router
     U 0.35 Travel   (true None      out_of_scope) Meditate for ten minutes
     U 0.37 Travel   (true None      out_of_scope) Plan Diwali decorations with family
   (! = fits no category but was NOT flagged)

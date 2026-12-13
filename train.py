@@ -44,6 +44,7 @@ CV = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
 PLAIN_CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)  # for comparison only
 THRESHOLDS = [round(float(t), 2) for t in np.arange(0.30, 0.91, 0.05)]  # plain floats, not numpy
 REPORTED_THRESHOLDS = [0.40, 0.50, 0.60, 0.70]
+THRESHOLD_OVERRIDE = 0.50  # None = use the data-driven rule below (which picks 0.40)
 warnings.filterwarnings("ignore", category=FutureWarning)
 
 
@@ -188,7 +189,11 @@ def main():
     # Rule: most out-of-scope caught minus in-scope training notes wrongly flagged.
     # Validation flags are NOT used to choose; they are only reported.
     best = max(sweep, key=lambda r: (r["out_of_scope_flagged"] - r["train_oof_flagged"], -r["threshold"]))
-    threshold = best["threshold"]
+    report["rule_threshold"] = best["threshold"]
+    # The rule picks 0.40. Hand-testing showed out-of-scope and mixed notes slipping through
+    # at 0.44-0.50 ("Play a badminton match", "pack luggage bags"), so the shipped
+    # threshold is raised to 0.50 (see RESULTS.md, "Notes that fit no category").
+    threshold = THRESHOLD_OVERRIDE if THRESHOLD_OVERRIDE is not None else best["threshold"]
     report["threshold"] = threshold
     report["threshold_sweep"] = sweep
     print("\nUncertain threshold sweep (top probability below threshold = uncertain)")

@@ -5,7 +5,7 @@ A small local app that saves short notes, sorts each one into **Study, Money, Tr
 Everything runs on a laptop CPU. No paid service, API key or GPU is needed.
 
 - **Classifier:** logistic regression trained on sentence embeddings from the local `all-MiniLM-L6-v2` model. Chosen from five candidates by grouped cross-validation on `train.csv`. It scores 100% on validation (details and caveats in [RESULTS.md](RESULTS.md)).
-- **Uncertain:** the model's top probability is below 0.40.
+- **Uncertain:** the model's top probability is below 0.50.
 - **Search:** keyword search (BM25) and embedding search, merged with Reciprocal Rank Fusion. Results below a minimum score are dropped, so off-topic queries return "No good matches".
 - **App:** one FastAPI server provides both `POST /classify` and a plain web page. Notes are saved in `storage/notes.json`.
 

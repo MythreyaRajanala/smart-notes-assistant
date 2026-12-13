@@ -5,7 +5,7 @@
       "expected": "Shopping",
       "predicted": "Shopping",
       "confidence": 0.4118,
-      "uncertain": false,
+      "uncertain": true,
       "probabilities": {
         "Money": 0.2022,
         "Shopping": 0.4118,
@@ -101,7 +101,7 @@
   ],
   "extra_notes": {
     "accuracy": 1.0,
-    "flagged": 0.0833,
+    "flagged": 0.25,
     "cases": [
       {
         "text": "Email the TA about the late submission.",
@@ -152,6 +152,102 @@
         ]
       },
       {
+        "text": "Split the dinner bill with Ravi on GPay.",
+        "expected": "Money",
+        "predicted": "Money",
+        "confidence": 0.4056,
+        "uncertain": true,
+        "probabilities": {
+          "Money": 0.4056,
+          "Shopping": 0.1405,
+          "Study": 0.1513,
+          "Travel": 0.3026
+        },
+        "words_pushing_prediction": [
+          [
+            "bill",
+            0.23
+          ],
+          [
+            "with",
+            0.033
+          ],
+          [
+            "on",
+            -0.025
+          ],
+          [
+            "Split",
+            -0.03
+          ]
+        ],
+        "nearest_training_notes": [
+          [
+            0.365,
+            "Money",
+            "Save ₹900 from this month salary."
+          ],
+          [
+            0.362,
+            "Travel",
+            "Book a hotel in Chennai for Sunday."
+          ],
+          [
+            0.362,
+            "Money",
+            "Save ₹500 from this month salary."
+          ]
+        ]
+      },
+      {
+        "text": "Cancel the hotel booking in Ooty.",
+        "expected": "Travel",
+        "predicted": "Travel",
+        "confidence": 0.4002,
+        "uncertain": true,
+        "probabilities": {
+          "Money": 0.2915,
+          "Shopping": 0.2178,
+          "Study": 0.0905,
+          "Travel": 0.4002
+        },
+        "words_pushing_prediction": [
+          [
+            "hotel",
+            0.011
+          ],
+          [
+            "the",
+            0.006
+          ],
+          [
+            "in",
+            -0.007
+          ],
+          [
+            "booking",
+            -0.008
+          ]
+        ],
+        "nearest_training_notes": [
+          [
+            0.454,
+            "Travel",
+            "Book a hotel in Bengaluru for Sunday."
+          ],
+          [
+            0.431,
+            "Travel",
+            "Book a hotel in Chennai for Sunday."
+          ],
+          [
+            0.423,
+            "Travel",
+            "Find directions from the station to our hotel."
+          ]
+        ]
+      },
+      {
         "text": "Renew my passport before the trip.",
         "expected": "Travel",
         "predicted": "Travel",
@@ -196,6 +292,102 @@
             0.368,
             "Shopping",
             "Use the discount coupon for the backpack."
+          ]
+        ]
+      },
+      {
+        "text": "Pick up milk and bread on the way home.",
+        "expected": "Shopping",
+        "predicted": "Shopping",
+        "confidence": 0.4461,
+        "uncertain": true,
+        "probabilities": {
+          "Money": 0.1788,
+          "Shopping": 0.4461,
+          "Study": 0.1401,
+          "Travel": 0.2351
+        },
+        "words_pushing_prediction": [
+          [
+            "bread",
+            0.082
+          ],
+          [
+            "Pick",
+            0.063
+          ],
+          [
+            "milk",
+            0.021
+          ],
+          [
+            "way",
+            0.018
+          ]
+        ],
+        "nearest_training_notes": [
+          [
+            0.504,
+            "Shopping",
+            "Visit the supermarket to buy household supplies."
+          ],
+          [
+            0.446,
+            "Shopping",
+            "Buy groceries including rice and vegetables on Monday."
+          ],
+          [
+            0.444,
+            "Shopping",
+            "Buy groceries including rice and vegetables on Sunday."
+          ]
+        ]
+      },
+      {
+        "text": "Buy a birthday cake for Meera.",
+        "expected": "Shopping",
+        "predicted": "Shopping",
+        "confidence": 0.4399,
+        "uncertain": true,
+        "probabilities": {
+          "Money": 0.188,
+          "Shopping": 0.4399,
+          "Study": 0.1257,
+          "Travel": 0.2464
+        },
+        "words_pushing_prediction": [
+          [
+            "birthday",
+            0.068
+          ],
+          [
+            "Buy",
+            0.011
+          ],
+          [
+            "a",
+            -0.011
+          ],
+          [
+            "cake",
+            -0.031
+          ]
+        ],
+        "nearest_training_notes": [
+          [
+            0.499,
+            "Shopping",
+            "Purchase a birthday gift tomorrow."
+          ],
+          [
+            0.476,
+            "Shopping",
+            "Purchase a birthday gift this Tuesday."
+          ],
+          [
+            0.475,
+            "Shopping",
+            "Purchase a birthday gift this Saturday."
           ]
         ]
       }

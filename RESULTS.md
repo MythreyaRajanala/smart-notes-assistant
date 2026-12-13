@@ -47,7 +47,7 @@ Per category: precision, recall and F1 are 1.000 for all four (Study 15, Money 1
 
 **What improved:** a TF-IDF model only knows words it saw in training. "study", "coursework" and "railway" never appear in train.csv, so they carry no weight, and the decision falls to filler words. For example, "I need to study mathematics for next week" was predicted Travel because "to" (+1.69) and "for" (+0.83) are strong Travel words in the training templates ("Plan the route **to** Mumbai", "Pack my luggage **for** the Delhi trip"). Embeddings know that "railway station" is close to "train" and "coursework" is close to "assignment" without seeing those words, so they removed every validation error.
 
-**A 100% score needs a caveat.** It says the validation notes are easy for this model, not that the model is perfect. To check, I wrote 24 notes of my own in different styles (`data/extra_test_notes.csv`, never used for training or for choosing anything): the model got 24/24 right and flagged 2 of them as uncertain (`python analyze_errors.py`). It still makes the mistakes below.
+**A 100% score needs a caveat.** It says the validation notes are easy for this model, not that the model is perfect. To check, I wrote 24 notes of my own in different styles (`data/extra_test_notes.csv`, never used for training or for choosing anything): the model got 24/24 right and flagged 6 of them as uncertain (`python analyze_errors.py`). It still makes the mistakes below.
 
 ## Error analysis (at least 3 distinct mistakes)
 
@@ -58,7 +58,7 @@ The chosen model makes no validation errors, so as the brief allows, these are i
 | Charge the power bank tonight. | none (out of scope) | Money, 0.60, **not** flagged | The word "bank" |
 | "Pay the rent. " repeated 70 times (980 characters, from the pack's API checker) | Money | Study, 0.36 (before the fix) | Long text is cut off by the embedding model |
 | Renew my passport before the trip. / Email the TA about the late submission. | Travel / Study | correct, but flagged Uncertain (0.32 / 0.34) | No similar training notes; "Renew" is a Money word in training |
-| Find out the return window for the water bottle. (validation) | Shopping | Shopping, 0.41, just above the 0.40 threshold | A "return window" is never described in training |
+| Find out the return window for the water bottle. (validation) | Shopping | Shopping, 0.41, correct but flagged Uncertain (below the 0.50 threshold) | A "return window" is never described in training |
 
 **Evidence, mistake 1 (power bank).** Probabilities: Money 0.60, Shopping 0.15, Travel 0.14, Study 0.11. Removing "bank" lowers Money by 0.184, far more than any other word ("Charge" 0.037). The nearest training notes are all "Pay the electricity bill by ..." (cosine 0.60 to 0.61): "charge", "power" and "bank" sit close to electricity bills and banking. The model has never seen a note that fits no category, so anything near a Money word looks like Money with fair confidence. This is the one out-of-scope note the Uncertain flag misses.
 
@@ -97,19 +97,19 @@ Confidence falls as the note grows and the label flips at 70 repeats. MiniLM rea
 
 ## Notes that fit no category
 
-- **How `uncertain` is decided:** the model's highest probability across the four categories. If it is below **0.40**, the note is uncertain. The API still returns the best guess as `category`.
-- **How 0.40 was chosen:** without validation labels. For each threshold, I measured (a) the share of training notes flagged, using out-of-fold probabilities from grouped CV (in-scope notes the model had not trained on), and (b) the share of the 12 out-of-scope notes flagged. I picked the threshold with the largest gap (b − a). Validation flags are only reported.
-- **Did I train on `out_of_scope_examples.csv`?** No. All 12 are kept for measurement. They were used to choose the threshold, so the out-of-scope rate below is somewhat optimistic; the 24 extra hand-written in-scope notes give a second check (8% flagged at 0.40).
+- **How `uncertain` is decided:** the model's highest probability across the four categories. If it is below **0.50**, the note is uncertain. The API still returns the best guess as `category`.
+- **How the threshold was chosen, in two steps.** First, without validation labels: for each threshold I measured (a) the share of training notes flagged, using out-of-fold probabilities from grouped CV (in-scope notes the model had not trained on), and (b) the share of the 12 out-of-scope notes flagged. The threshold with the largest gap (b − a) is 0.40. Second, hand-testing the app found notes that fit no category or mix two purposes slipping through at 0.44 to 0.50 confidence: "Attend a badminton match on dec 21st" (Travel 0.48), "Play a badminton match on dec 21st" (Travel 0.44), "pack snacks for journey" (Shopping 0.50) and "pack luggage bags" (Shopping 0.46). I compared 0.40 to 0.60 on every set I have and **raised the shipped threshold to 0.50** (`THRESHOLD_OVERRIDE` in `train.py`). At 0.50 all four are flagged, the stress test's caught mistakes rise from 7 to 11 of 13, and only 1 of 50 validation notes is flagged. 0.55 catches one more stress-test mistake but flags almost half of the correct messy notes. The cost of 0.50: 20% of out-of-fold training notes get flagged, against 3% at 0.40, so the badge appears more often on notes the model got right.
+- **Did I train on `out_of_scope_examples.csv`?** No. All 12 are kept for measurement. They were used to choose the threshold, so the out-of-scope rate below is somewhat optimistic; the 24 extra hand-written in-scope notes give a second check (25% flagged at 0.50, 8% at 0.40).
 
 | Setting | Out-of-scope notes flagged (12) | Validation notes flagged (50) | Training notes flagged (out-of-fold) |
 | --- | ---: | ---: | ---: |
 | 0.35 | 58% | 0% | 1% |
-| **Chosen: 0.40** | **92% (11 of 12)** | **0%** | **3%** |
-| 0.50 | 92% | 2% | 20% |
+| 0.40 (rule's pick) | 92% (11 of 12) | 0% | 3% |
+| **Shipped: 0.50** | **92% (11 of 12)** | **2% (1 of 50)** | **20%** |
 | 0.60 | 92% | 8% | 45% |
 | 0.70 | 100% | 40% | 65% |
 
-- **Why this trade-off:** at 0.40 the flag catches 11 of 12 out-of-scope notes and flags no validation notes. Raising it to catch the last one ("Charge the power bank tonight", confidence 0.60) needs 0.65 or more, which would flag 20% to 40% of normal notes and make the badge meaningless.
+- **Why this trade-off:** at 0.50 the flag still catches 11 of 12 out-of-scope notes, flags 1 of 50 validation notes ("Find out the return window for the water bottle", 0.41, which is correct), and catches the mixed and off-topic notes found by hand. Raising it to catch the last out-of-scope note ("Charge the power bank tonight", confidence 0.60) needs 0.65 or more, which would flag 20% to 40% of normal notes and make the badge meaningless.
 
 ## What I tried to fix, and whether it worked
 
@@ -120,7 +120,7 @@ Confidence falls as the note grows and the label flips at 70 repeats. MiniLM rea
 
 ## Stress test: where the model breaks (not part of the graded numbers)
 
-The 100% validation score raised a fair question: is the model really that good, or is the validation set easy? To find out, I wrote 50 deliberately messy notes in `data/stress_test_notes.csv` and **labelled them before running any model**. They include typos, Hinglish, one-word notes, casual phrasing, notes that mix two categories, misleading keywords, and notes that fit no category (labelled `None`). Nothing here was used for training or for choosing any setting; the model, the threshold and every number above are unchanged. Reproduce with `python stress_test.py` (output in `reports/stress_output.txt` and `reports/stress_report.json`).
+The 100% validation score raised a fair question: is the model really that good, or is the validation set easy? To find out, I wrote 50 deliberately messy notes in `data/stress_test_notes.csv` and **labelled them before running any model**. They include typos, Hinglish, one-word notes, casual phrasing, notes that mix two categories, misleading keywords, and notes that fit no category (labelled `None`). Nothing here was used for training, and the model is unchanged. The stress test did inform the later move of the Uncertain threshold from 0.40 to 0.50 (see "Notes that fit no category"), so the flag numbers below are somewhat optimistic. Reproduce with `python stress_test.py` (output in `reports/stress_output.txt` and `reports/stress_report.json`).
 
 Mixed-category labels follow `CATEGORY_GUIDE.md` (main purpose), but several are genuinely arguable ("Buy a suitcase for the Kerala trip": Shopping or Travel?), so treat those rows as ambiguous.
 
@@ -149,32 +149,32 @@ Confusion matrix (rows = true, columns = predicted):
 
 Travel is the model's default when it is unsure: 6 of the 13 errors go to Travel. Shopping is the weakest category.
 
-**Uncertain flag on messy notes (threshold 0.40):**
-- It flagged 7 of the 13 wrong predictions. On notes it did *not* flag, accuracy is 76%, against 66% overall, so the flag does point at its own mistakes.
-- It also flagged 34% of correct in-scope notes (on validation: 0%). Messy text lowers confidence even when the answer is right.
-- It flagged 8 of 12 notes that fit no category (67%, against 92% on the pack's out-of-scope notes).
+**Uncertain flag on messy notes (threshold 0.50; at 0.40 in brackets):**
+- It flagged 11 of the 13 wrong predictions (7). On notes it did *not* flag, accuracy is 89% (76%), against 66% overall, so the flag points at its own mistakes.
+- It also flagged 8 of 25 correct in-scope notes, 32% (24%; on validation: 2%). Messy text lowers confidence even when the answer is right.
+- It flagged 11 of 12 notes that fit no category, 92% (67%, the same as on the pack's out-of-scope notes).
 
 **By type of note:**
 
-| Type | Notes | Model right | Keyword baseline right | Flagged Uncertain |
+| Type | Notes | Model right | Keyword baseline right | Flagged Uncertain (0.50) |
 | --- | ---: | ---: | ---: | ---: |
-| Typos ("bok flite to mumbai") | 8 | 6/8 | 3/8 | 4/8 |
-| Hinglish ("bijli ka bill bharna hai") | 6 | 3/6 | **5/6** | 0/6 |
-| One word ("EMI", "tickets") | 6 | 4/6 | 4/6 | 2/6 |
+| Typos ("bok flite to mumbai") | 8 | 6/8 | 3/8 | 5/8 |
+| Hinglish ("bijli ka bill bharna hai") | 6 | 3/6 | **5/6** | 3/6 |
+| One word ("EMI", "tickets") | 6 | 4/6 | 4/6 | 3/6 |
 | Casual ("need new sneakers fr") | 6 | 6/6 | 4/6 | 1/6 |
-| Mixed categories ("Buy textbooks for the new semester") | 8 | 4/8 | 3/8 | 2/8 |
-| Misleading words ("Bank on the bus being late") | 4 in scope + 2 none | 2/4 | 1/4 | 4/6 |
-| Fit no category ("Gym at 6 AM") | 10 | - | - | 8/10 |
+| Mixed categories ("Buy textbooks for the new semester") | 8 | 4/8 | 3/8 | 3/8 |
+| Misleading words ("Bank on the bus being late") | 4 in scope + 2 none | 2/4 | 1/4 | 5/6 |
+| Fit no category ("Gym at 6 AM") | 10 | - | - | 10/10 |
 
 **The main failure patterns, and why:**
-1. **Hinglish (3/6, worse than keywords).** MiniLM was trained on English. Hindi words such as "bijli" (electricity), "padhai" (studying) and "lena" (to buy) carry no meaning for it, so "bijli ka bill bharna hai" went to Travel. The keyword rules got 5/6 only because English words like "bill", "test" and "rent" survive inside the Hinglish. It is also never flagged, so it is confidently wrong. A multilingual embedding model would be the fix.
+1. **Hinglish (3/6, worse than keywords).** MiniLM was trained on English. Hindi words such as "bijli" (electricity), "padhai" (studying) and "lena" (to buy) carry no meaning for it, so "bijli ka bill bharna hai" went to Travel. The keyword rules got 5/6 only because English words like "bill", "test" and "rent" survive inside the Hinglish. Only two of its three mistakes are flagged; "padhai karni hai tonight" went to Travel at 0.54, confidently wrong. A multilingual embedding model would be the fix.
 2. **Mixed categories follow the context word, not the action.** "Buy a suitcase for the Kerala trip" went to Travel (0.67) and "Buy textbooks for the new semester" went to Study. The training data has one clean purpose per note, so the model never learned that "buy" usually decides the category. Some of these labels are debatable.
 3. **Money without bill words drifts to Shopping.** "Save up for a new phone" and "Get travel insurance for the Europe trip" went to Shopping, because "phone" and "trip" outweigh "save" and "insurance". Both were flagged, so the app would show them as Uncertain.
-4. **Word traps for notes that fit no category.** "Learn to cook pasta from a tutorial" was labelled Study (0.52) because of "tutorial", and "Test drive the new car" was labelled Study because of "test". "Watch the cricket match tonight" went to Travel (0.46). This is the same weakness as "Charge the power bank" in the error analysis: the model has never seen a note that fits no category, so it cannot learn what "none" looks like.
+4. **Word traps for notes that fit no category.** "Learn to cook pasta from a tutorial" was labelled Study (0.52) because of "tutorial", and "Test drive the new car" was labelled Study because of "test". "Watch the cricket match tonight" went to Travel (0.46, now flagged at the 0.50 threshold). This is the same weakness as "Charge the power bank" in the error analysis: the model has never seen a note that fits no category, so it cannot learn what "none" looks like.
 5. **One-word notes are a guess.** "EMI" went to Travel, and "tickets" went to Shopping (it could be either). With one word there is little meaning to embed.
 6. **Typos mostly survive.** 6 of 8 were correct, much better than the keyword rules (3/8), because MiniLM's word pieces still recognise "flite" or "electricty". Confidence drops, though, so half were flagged.
 
-**What this means:** on clean notes like the pack's, the model is near perfect. On messy real-world notes it is about 66% right, still ahead of the keyword baseline at 53%, and the Uncertain flag catches about half of its mistakes. The 100% validation score reflects an easy, clean validation set, not a perfect model.
+**What this means:** on clean notes like the pack's, the model is near perfect. On messy real-world notes it is about 66% right, still ahead of the keyword baseline at 53%, and at the 0.50 threshold the Uncertain flag catches 11 of its 13 mistakes. The 100% validation score reflects an easy, clean validation set, not a perfect model.
 
 ## What I would improve next
 
@@ -188,4 +188,4 @@ Travel is the model's default when it is unsure: 6 of the 13 errors go to Travel
 - The data is small and synthetic. Validation has 50 notes built from about 20 templates of 1 to 4 notes each, so one wrong template can move accuracy by up to 8 points. The 100% score shows the model handles these templates; it does not prove real-world reliability.
 - The threshold and the search floor were tuned on the same small sets they are reported on (12 out-of-scope notes, 22 queries), so those numbers are optimistic.
 - The classifier and search depend on the 90 MB MiniLM model, which is downloaded once on first run. Without internet on first run, the app cannot start.
-- English only. On Hinglish notes the model got 3 of 6 right, and it never flagged them (see the stress test).
+- English only. On Hinglish notes the model got 3 of 6 right, and one of its mistakes is not flagged (see the stress test).

@@ -76,29 +76,29 @@
     ]
   ],
   "uncertain": {
-    "in_scope_flagged": 0.3421,
-    "in_scope_wrong_flagged": "7/13",
-    "accuracy_when_not_flagged": 0.76,
-    "out_of_scope_flagged": 0.6667
+    "in_scope_flagged": 0.5,
+    "in_scope_wrong_flagged": "11/13",
+    "accuracy_when_not_flagged": 0.8947,
+    "out_of_scope_flagged": 0.9167
   },
   "by_kind": {
     "typo": {
       "notes": 8,
       "model_right": "6/8",
       "keyword_right": "3/8",
-      "flagged": "4/8"
+      "flagged": "5/8"
     },
     "hinglish": {
       "notes": 6,
       "model_right": "3/6",
       "keyword_right": "5/6",
-      "flagged": "0/6"
+      "flagged": "3/6"
     },
     "short": {
       "notes": 6,
       "model_right": "4/6",
       "keyword_right": "4/6",
-      "flagged": "2/6"
+      "flagged": "3/6"
     },
     "casual": {
       "notes": 6,
@@ -110,19 +110,19 @@
       "notes": 8,
       "model_right": "4/8",
       "keyword_right": "3/8",
-      "flagged": "2/8"
+      "flagged": "3/8"
     },
     "misleading": {
       "notes": 6,
       "model_right": "2/4",
       "keyword_right": "1/4",
-      "flagged": "4/6"
+      "flagged": "5/6"
     },
     "out_of_scope": {
       "notes": 10,
       "model_right": "-",
       "keyword_right": "-",
-      "flagged": "8/10"
+      "flagged": "10/10"
     }
   },
   "notes": [
@@ -158,7 +158,7 @@
       "category": "Shopping",
       "kind": "typo",
       "model": "Shopping",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.4149,
       "keyword": "Study"
     },
@@ -212,7 +212,7 @@
       "category": "Money",
       "kind": "hinglish",
       "model": "Travel",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.4398,
       "keyword": "Money"
     },
@@ -230,7 +230,7 @@
       "category": "Shopping",
       "kind": "hinglish",
       "model": "Travel",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.463,
       "keyword": "Study"
     },
@@ -248,7 +248,7 @@
       "category": "Money",
       "kind": "hinglish",
       "model": "Money",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.4474,
       "keyword": "Money"
     },
@@ -302,7 +302,7 @@
       "category": "Travel",
       "kind": "short",
       "model": "Shopping",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.4332,
       "keyword": "Travel"
     },
@@ -383,7 +383,7 @@
       "category": "Shopping",
       "kind": "mixed",
       "model": "Study",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.4481,
       "keyword": "Shopping"
     },
@@ -482,7 +482,7 @@
       "category": "None",
       "kind": "misleading",
       "model": "Study",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.4,
       "keyword": "Study"
     },
@@ -536,7 +536,7 @@
       "category": "None",
       "kind": "out_of_scope",
       "model": "Travel",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.4624,
       "keyword": "Study"
     },
@@ -554,7 +554,7 @@
       "category": "None",
       "kind": "out_of_scope",
       "model": "Shopping",
-      "uncertain": false,
+      "uncertain": true,
       "confidence": 0.4011,
       "keyword": "Study"
     },
