@@ -2,45 +2,42 @@
 
 ## 1. Tools
 
-I used **Claude** (the Claude Code desktop app) as my build partner. It researched the market, wrote the plan, and wrote and tested the code on my laptop. My role was product owner: I decided who the app is for, what "good" looks like, which trade-offs to accept, and when a result was not believable enough to submit. Everything runs locally and for free (Python, scikit-learn, a small open-source language model, FastAPI), with no paid AI service.
+I built this project with Claude, using the Claude Code desktop app. Claude did the market research, wrote the plan, and wrote and tested the code on my laptop. I acted as the product owner. I decided who the app is for, what a good result looks like, which trade-offs to accept, and when a result was too good to believe. Everything runs locally and costs nothing: Python, scikit-learn, a small open-source language model and FastAPI. No paid AI service is involved.
 
 ## 2. How I worked with the AI, and the task I delegated
 
-Before any code, I set the direction:
+I set the direction before any code was written. First I thought about the user: someone who jots down quick reminders and wants them sorted and easy to find later, without filing them by hand.
 
-- **Who is the user, and what is the job?** Someone who jots down quick reminders and wants them organised and easy to find later, without having to file them by hand.
-- **What does the market already do?** I asked Claude for real research on how leading notes apps (Google Keep, Notion, Evernote, Apple Notes, Todoist and others) sort and search notes. Three lessons shaped the product:
-    - They use a small, fixed set of categories plus an "inbox" for things that don't fit. That became our four categories plus an **Uncertain** label, so the app admits doubt instead of filing a note in the wrong place.
-    - The leaders combine exact-word search with search by meaning. We did the same, so "money transfer" finds "Move ₹2,000 into savings".
-    - Evernote tests its search on hard questions that share no words with the answer. We measured ours the same way.
-- **Then a plan and a schedule.** I set a personal deadline of Sunday afternoon, a day ahead of the official one, to leave time for checking.
+Then I asked Claude for real research on how the leading notes apps (Google Keep, Notion, Evernote, Apple Notes, Todoist and others) sort and search notes. Three things from that research shaped the product:
 
-The prompt I then gave, as I wrote it:
+- These apps use a small, fixed set of categories plus an "inbox" for anything that doesn't fit. That became our four categories plus an Uncertain label, so the app admits when it isn't sure instead of filing a note in the wrong place.
+- The leading apps combine exact-word search with search by meaning. We did the same, so searching "money transfer" finds "Move ₹2,000 into savings".
+- Evernote tests its search with questions that share no words with the answer. We measured our search the same way.
+
+After that I asked for a plan and a schedule. I set my own deadline of Sunday afternoon, a day before the official one, so I would have time to check everything.
+
+This is the prompt I gave, exactly as I wrote it:
 
 > "i need you build the project entirely and i would as you build it create a thread for explainaing each thread for me."
 
-**What I kept:** the plan based on the market research, and the choice of a simple, explainable model over a heavier one.
-
-**What I changed or added along the way:**
-- I asked for a fair comparison of several approaches rather than assuming the first one was best.
-- I asked for a cleaner, more polished interface.
-- When the results looked too good, I asked for a harder test (below).
+I kept the plan that came out of the market research, and the choice of a simple model I can explain over a heavier one. Along the way I asked for three changes: a fair comparison of several approaches instead of trusting the first one, a cleaner and more polished interface, and a harder test once the results looked too good.
 
 ## 3. A problem I caught, and how we checked the fix
 
-**The problem: the results looked too good to be true.** The model scored 100% on the provided validation notes. A score like that would make any reviewer suspicious, and it made me suspicious too. A perfect score on a small, tidy test usually means the test is easy, not that the product is perfect.
+The model scored 100% on the provided validation notes. That made me suspicious, and I expected a reviewer would feel the same. A perfect score on a small, tidy test set usually means the test is easy.
 
-**How we checked:** I asked for a separate "stress test" of 50 realistic, messy notes: typos, Hinglish ("bijli ka bill bharna hai"), one-word notes, notes that mix two categories, and misleading words. We wrote the expected answers **before** running the model, so we could not bend the test to fit the results.
+To check, I asked for a separate stress test of 50 realistic, messy notes: typos, Hinglish ("bijli ka bill bharna hai"), one-word notes, notes that mix two categories, and notes with misleading words. We wrote down the correct answers before running the model, so the test couldn't be adjusted to fit the results.
 
-**What we found:**
-- On messy notes the model is right about **66%** of the time, against **53%** for a simple keyword approach.
-- It is weakest on Hinglish and on notes that mix two purposes ("Buy a suitcase for the Kerala trip").
-- The Uncertain label catches about half of its own mistakes.
+What we found:
 
-All of this is written up honestly in RESULTS.md, next to the official numbers. The official scores did not change; we now know, and can explain, where the product would struggle with real users. The clear next step is a model that understands Indian languages.
+- On the messy notes the model was right about 66% of the time, against 53% for a simple keyword approach.
+- It does worst on Hinglish and on notes with two purposes, like "Buy a suitcase for the Kerala trip".
+- The Uncertain label flags about half of the model's own mistakes.
 
-**A related catch earlier in the build.** The provided training notes repeat the same sentence patterns with only the city or day swapped. The first way we tested models let near-copies leak into the test, so every model looked about 97% accurate and we couldn't tell them apart. Keeping similar notes together during testing gave honest scores and pointed to the right model.
+RESULTS.md reports all of this next to the official numbers, which did not change. I now know where the app would struggle with real users and can explain why. The next improvement would be a model that understands Indian languages.
 
-(The technical details, including a long-note bug we found and fixed, are in RESULTS.md.)
+We caught a related problem earlier in the build. The training notes repeat the same sentence patterns with only the city or day swapped. Our first way of testing let near-copies of training notes into the test, so every model looked about 97% accurate and we couldn't tell them apart. Once similar notes were kept together during testing, the scores became realistic and showed which model was actually better.
 
-Approximate time spent: (fill in)
+RESULTS.md has the technical details, including a bug with very long notes that we found and fixed.
+
+Approximate time spent: about 3 hours on ideas, market research and building, plus 2 to 3 hours on preparation and corrections.
