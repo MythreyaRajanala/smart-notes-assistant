@@ -5,129 +5,211 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Notes Assistant</title>
 <style>
-  /* One colour per category, used for badges and the card's left edge. */
+  /* Layout idea from 21st.dev "Dashboard with Collapsible Sidebar" and
+     "Stats cards with circular progress", rebuilt in plain HTML/CSS. */
   :root {
-    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e3e6eb;
-    --accent: #3b5bdb;
-    --study: #3b5bdb;  --study-bg: #e8edff;
-    --money: #2b8a3e;  --money-bg: #e6f4ea;
-    --travel: #0b7285; --travel-bg: #e3f4f7;
-    --shopping: #c2410c; --shopping-bg: #fdeee6;
-    --uncertain: #a16207; --uncertain-bg: #fef6dc;
-    --error: #c92a2a;
+    --bg: #f5f6f8; --card: #fff; --text: #111827; --muted: #6b7280; --line: #e5e7eb;
+    --accent: #2563eb; --sidebar: #ffffff;
+    --study: #2563eb;  --study-bg: #eff4ff;
+    --money: #16a34a;  --money-bg: #ecfdf3;
+    --travel: #0891b2; --travel-bg: #ecfeff;
+    --shopping: #ea580c; --shopping-bg: #fff4ed;
+    --uncertain: #b45309; --uncertain-bg: #fef7e6;
+    --error: #dc2626;
+    --radius: 14px; --shadow: 0 1px 2px rgba(16,24,40,.05);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
-  main { max-width: 820px; margin: 0 auto; padding: 28px 16px 64px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  h1 { font-size: 1.5rem; margin: 0; }
-  .subtitle { color: var(--muted); margin: 2px 0 0; }
-  h2 { font-size: 1rem; margin: 0 0 10px; }
-  section.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 18px; }
+  body { margin: 0; font: 14.5px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  button, input, textarea { font: inherit; color: inherit; }
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
 
-  form.row { display: flex; gap: 8px; }
-  input[type=text] { flex: 1; min-width: 0; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; }
-  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
-  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 9px 14px; cursor: pointer; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  button:disabled { opacity: .6; cursor: wait; }
-  .hint { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+  /* Sidebar */
+  aside { background: var(--sidebar); border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .brand b { display: block; font-size: .95rem; }
+  .brand span { color: var(--muted); font-size: .78rem; }
+  .nav-label { color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 12px 10px 4px; }
+  .nav { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; border-radius: 9px; cursor: pointer; text-align: left; color: #374151; }
+  .nav:hover { background: #f3f4f6; }
+  .nav[aria-pressed=true] { background: #eef2ff; color: var(--accent); font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cat, #9ca3af); flex: none; }
+  .nav .count { margin-left: auto; font-size: .78rem; color: var(--muted); background: #f3f4f6; border-radius: 999px; padding: 0 8px; }
+  .nav[aria-pressed=true] .count { background: #dbe4ff; color: var(--accent); }
+  .sidebar-foot { margin-top: auto; padding: 10px 4px 0; }
 
-  .status { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: .92rem; display: none; }
+  /* Main */
+  main { padding: 26px 32px 60px; min-width: 0; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  h1 { font-size: 1.55rem; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 2px 0 0; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 4px 4px 4px 12px; width: min(420px, 100%); box-shadow: var(--shadow); }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #dbe4ff; }
+  .search input { flex: 1; border: 0; outline: 0; background: none; padding: 6px 0; min-width: 0; }
+  .icon { width: 16px; height: 16px; color: var(--muted); flex: none; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 0; }
+  .card-h h2 { font-size: 1rem; margin: 0; }
+  .card-b { padding: 14px 18px 18px; }
+
+  /* Stat cards with rings */
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .stat { padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; }
+  .stat:hover { border-color: #cbd5e1; }
+  .stat[aria-pressed=true] { border-color: var(--cat, var(--accent)); box-shadow: 0 0 0 3px var(--cat-bg, #dbe4ff); }
+  .stat .num { font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
+  .stat .lbl { color: var(--muted); font-size: .8rem; }
+  .ring { --p: 0; width: 44px; height: 44px; border-radius: 50%; flex: none;
+          background: conic-gradient(var(--cat) calc(var(--p) * 1%), #eef0f3 0); display: grid; place-items: center; }
+  .ring::after { content: attr(data-label); width: 34px; height: 34px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: .68rem; font-weight: 600; color: var(--cat); }
+
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+  textarea { width: 100%; min-height: 96px; resize: vertical; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; outline: 0; }
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #dbe4ff; }
+  .btn { border-radius: 9px; border: 1px solid var(--line); background: #fff; padding: 8px 14px; cursor: pointer; font-weight: 500; }
+  .btn:hover { background: #f9fafb; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.full { width: 100%; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .row-end { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+  .hint { color: var(--muted); font-size: .8rem; }
+
+  .status { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: .88rem; display: none; }
   .status.show { display: block; }
-  .status.ok { background: #eef6ff; }
-  .status.warn { background: var(--uncertain-bg); color: #6b4a05; }
-  .status.error { background: #fdecec; color: var(--error); }
+  .status.ok { background: #eff6ff; color: #1e40af; }
+  .status.warn { background: var(--uncertain-bg); color: #92400e; }
+  .status.error { background: #fef2f2; color: var(--error); }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .chip { border-radius: 999px; padding: 5px 12px; font-size: .88rem; }
-  .chip .count { color: var(--muted); margin-left: 4px; }
-  .chip[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #fff; }
-  .chip[aria-pressed=true] .count { color: #cfd4dc; }
-  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-  ul.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--cat, var(--line)); border-radius: 10px; padding: 10px 12px; }
-  .card.uncertain { border-left-style: dashed; border-left-color: var(--uncertain); background: #fffdf6; }
-  .card .text { margin: 0 0 6px; overflow-wrap: anywhere; }
-  .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
+  /* Notes */
+  ul.notes { list-style: none; margin: 0; padding: 0; }
+  .note { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 12px 4px; border-top: 1px solid var(--line); }
+  .note:first-child { border-top: 0; }
+  .note .text { margin: 0; overflow-wrap: anywhere; }
+  .note .right { grid-row: span 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .meta { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .78rem; flex-wrap: wrap; }
   .id { font-family: ui-monospace, Consolas, monospace; }
-  .badge { border-radius: 999px; padding: 1px 9px; font-weight: 600; font-size: .78rem; color: var(--cat); background: var(--cat-bg); }
-  .badge.unsure { color: var(--uncertain); background: var(--uncertain-bg); }
-  .conf { display: inline-flex; align-items: center; gap: 6px; }
-  .bar { width: 64px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-  .bar > span { display: block; height: 100%; background: var(--cat); }
-  .card.uncertain .bar > span { background: var(--uncertain); }
-  .rank { font-weight: 700; color: var(--muted); margin-right: 6px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: .76rem; color: var(--cat); background: var(--cat-bg); white-space: nowrap; }
+  .badge .dot { width: 6px; height: 6px; }
+  .badge.unsure { color: var(--uncertain); background: var(--uncertain-bg); border: 1px dashed var(--uncertain); }
+  .conf { display: inline-flex; align-items: center; gap: 6px; font-size: .76rem; color: var(--muted); white-space: nowrap; }
+  .bar { width: 70px; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--cat); border-radius: 3px; }
+  .note.uncertain .bar > span { background: var(--uncertain); }
+  .note.uncertain { background: linear-gradient(90deg, var(--uncertain-bg), transparent 60%); border-radius: 10px; padding-left: 10px; }
+  .rank { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #f3f4f6; font-size: .75rem; font-weight: 700; margin-right: 8px; color: #374151; }
   .Study { --cat: var(--study); --cat-bg: var(--study-bg); }
   .Money { --cat: var(--money); --cat-bg: var(--money-bg); }
   .Travel { --cat: var(--travel); --cat-bg: var(--travel-bg); }
   .Shopping { --cat: var(--shopping); --cat-bg: var(--shopping-bg); }
+  .Uncertain { --cat: var(--uncertain); --cat-bg: var(--uncertain-bg); }
+  .All { --cat: var(--accent); --cat-bg: #dbe4ff; }
 
-  .empty { text-align: center; color: var(--muted); padding: 22px 10px; border: 1px dashed var(--line); border-radius: 10px; }
-  .legend { color: var(--muted); font-size: .82rem; margin-top: 10px; }
-  @media (max-width: 520px) { form.row { flex-direction: column; } }
+  .empty { text-align: center; color: var(--muted); padding: 30px 12px; }
+  .empty b { display: block; color: var(--text); margin-bottom: 4px; }
+  #results-card { margin-bottom: 18px; }
+  .legend { color: var(--muted); font-size: .78rem; padding: 0 18px 16px; margin: 0; }
+
+  @media (max-width: 1150px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+    .brand { width: 100%; padding-bottom: 6px; }
+    .nav-label { display: none; }
+    #nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav { width: auto; padding: 6px 10px; border: 1px solid var(--line); }
+    .sidebar-foot { margin: 6px 0 0; padding: 0; width: 100%; }
+    main { padding: 18px 14px 40px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .note { grid-template-columns: 1fr; }
+    .note .right { grid-row: auto; flex-direction: row; align-items: center; flex-wrap: wrap; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div>
-      <h1>Smart Notes Assistant</h1>
-      <p class="subtitle">Save a note and a trained model sorts it into Study, Money, Travel or Shopping.</p>
+<div class="app">
+  <aside aria-label="Categories">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div><b>Smart Notes</b><span>Assistant</span></div>
     </div>
-    <span class="subtitle" id="total"></span>
-  </header>
-
-  <!-- Add a note -->
-  <section class="panel" aria-labelledby="add-h">
-    <h2 id="add-h">Add a note</h2>
-    <form class="row" id="add-form">
-      <input id="note-text" type="text" maxlength="2000" autocomplete="off"
-             aria-label="Note text" placeholder="e.g. Pay the electricity bill by the 28th">
-      <button class="primary" id="save-btn" type="submit">Save note</button>
-    </form>
-    <div class="status" id="add-status" role="status"></div>
-  </section>
-
-  <!-- Search -->
-  <section class="panel" aria-labelledby="search-h">
-    <h2 id="search-h">Search</h2>
-    <form class="row" id="search-form">
-      <input id="query" type="text" autocomplete="off" aria-label="Search notes"
-             placeholder="e.g. hotel, or what do I need to buy?">
-      <button id="search-btn" type="submit">Search</button>
-      <button id="clear-btn" type="button" hidden>Clear</button>
-    </form>
-    <p class="hint">Finds notes by keyword and by meaning, best match first.</p>
-    <div class="status" id="search-status" role="status"></div>
-    <ul class="cards" id="results"></ul>
-  </section>
-
-  <!-- Notes -->
-  <section class="panel" aria-labelledby="notes-h">
-    <div class="toolbar">
-      <h2 id="notes-h">Your notes</h2>
-      <button id="load-starter" type="button">Load sample notes</button>
+    <div class="nav-label">Notes</div>
+    <div id="nav" role="group" aria-label="Filter notes by category"></div>
+    <div class="sidebar-foot">
+      <button class="btn full" id="load-starter" type="button">Load sample notes</button>
     </div>
-    <div class="chips" id="filters" role="group" aria-label="Filter by category"></div>
-    <div class="status" id="list-status" role="status"></div>
-    <ul class="cards" id="notes"></ul>
-    <p class="legend">A dashed amber edge and the <b>Uncertain</b> badge mean the model's confidence was below its threshold: the note may fit none of the four categories, so the category shown is only a best guess.</p>
-  </section>
-</main>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="sub">A trained model sorts each note into Study, Money, Travel or Shopping.</p>
+      </div>
+      <form class="search" id="search-form" role="search">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="query" type="text" autocomplete="off" aria-label="Search notes" placeholder="Search by word or meaning, e.g. money transfer">
+        <button class="btn primary" id="search-btn" type="submit">Search</button>
+      </form>
+    </div>
+
+    <section class="stats" id="stats" aria-label="Notes per category"></section>
+
+    <section class="card" id="results-card" hidden aria-labelledby="results-h">
+      <div class="card-h">
+        <h2 id="results-h">Search results</h2>
+        <button class="btn" id="clear-btn" type="button">Clear</button>
+      </div>
+      <div class="card-b">
+        <div class="status" id="search-status" role="status"></div>
+        <ul class="notes" id="results"></ul>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="add-h">
+        <div class="card-h"><h2 id="add-h">Add a note</h2></div>
+        <div class="card-b">
+          <form id="add-form">
+            <textarea id="note-text" maxlength="2000" aria-label="Note text" placeholder="e.g. Pay the electricity bill by the 28th"></textarea>
+            <div class="row-end">
+              <span class="hint">The category is picked for you.</span>
+              <button class="btn primary" id="save-btn" type="submit">Save note</button>
+            </div>
+          </form>
+          <div class="status" id="add-status" role="status"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="notes-h">
+        <div class="card-h">
+          <h2 id="notes-h">All notes</h2>
+          <span class="hint" id="shown-count"></span>
+        </div>
+        <div class="card-b">
+          <div class="status" id="list-status" role="status"></div>
+          <ul class="notes" id="notes"></ul>
+        </div>
+        <p class="legend">An amber <b>Uncertain</b> badge means the model's confidence was below its threshold. The note may fit none of the four categories, so the category shown is only a best guess.</p>
+      </section>
+    </div>
+  </main>
+</div>
 
 <script>
 const CATEGORIES = ["Study", "Money", "Travel", "Shopping"];
+const FILTERS = ["", ...CATEGORIES, "Uncertain"];
 let allNotes = [];
 let currentFilter = "";            // "" = all, a category, or "Uncertain"
 
 const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
 function showStatus(id, kind, text) {
-  const el = $(id);
-  el.className = text ? `status show ${kind}` : "status";
-  el.textContent = text || "";
+  const s = $(id);
+  s.className = text ? `status show ${kind}` : "status";
+  s.textContent = text || "";
 }
 
 async function api(url, options) {
@@ -139,51 +221,63 @@ async function api(url, options) {
   return data;
 }
 
-// One note card. Text is set with textContent, never innerHTML, so note text can't inject HTML.
-function card(n, rank) {
-  const li = document.createElement("li");
-  li.className = `card ${n.category}` + (n.uncertain ? " uncertain" : "");
+const countFor = f => f === "" ? allNotes.length
+  : f === "Uncertain" ? allNotes.filter(n => n.uncertain).length
+  : allNotes.filter(n => n.category === f).length;
 
-  const text = document.createElement("p");
-  text.className = "text";
-  if (rank) { const r = document.createElement("span"); r.className = "rank"; r.textContent = `#${rank}`; text.append(r); }
+// One note row. Note text is set with textContent, never innerHTML, so it can't inject HTML.
+function noteRow(n, rank) {
+  const li = el("li", `note ${n.category}` + (n.uncertain ? " uncertain" : ""));
+  const text = el("p", "text");
+  if (rank) text.append(el("span", "rank", rank));
   text.append(n.text);
 
-  const meta = document.createElement("div");
-  meta.className = "meta";
-  const id = document.createElement("span"); id.className = "id"; id.textContent = n.id;
-  const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = n.category;
-  meta.append(id, badge);
+  const meta = el("div", "meta");
+  meta.append(el("span", "id", n.id));
+  if (n.created_at) meta.append(el("span", "", new Date(n.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })));
+  if (rank) meta.append(el("span", "", `relevance ${n.score}`));
+
+  const right = el("div", "right");
+  const badges = el("div", "meta");
+  const b = el("span", "badge"); b.append(el("span", "dot"), n.category); badges.append(b);
   if (n.uncertain) {
-    const u = document.createElement("span"); u.className = "badge unsure"; u.textContent = "Uncertain";
+    const u = el("span", "badge unsure", "Uncertain");
     u.title = "Model confidence below the threshold: may fit no category";
-    meta.append(u);
+    badges.append(u);
   }
   const pct = Math.round(n.confidence * 100);
-  const conf = document.createElement("span"); conf.className = "conf";
-  conf.title = "How sure the model is about this category";
-  const bar = document.createElement("span"); bar.className = "bar";
-  const fill = document.createElement("span"); fill.style.width = `${pct}%`; bar.append(fill);
+  const conf = el("span", "conf"); conf.title = "How sure the model is about this category";
+  const bar = el("span", "bar"); const fill = el("span"); fill.style.width = `${pct}%`; bar.append(fill);
   conf.append(bar, `${pct}% sure`);
-  meta.append(conf);
-  if (rank) { const s = document.createElement("span"); s.textContent = `relevance ${n.score}`; meta.append(s); }
+  right.append(badges, conf);
 
-  li.append(text, meta);
+  li.append(text, right, meta);
   return li;
 }
 
-function renderFilters() {
-  const count = f => f === "" ? allNotes.length
-    : f === "Uncertain" ? allNotes.filter(n => n.uncertain).length
-    : allNotes.filter(n => n.category === f).length;
-  $("filters").replaceChildren(...["", ...CATEGORIES, "Uncertain"].map(f => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.dataset.filter = f;
+function renderNav() {
+  $("nav").replaceChildren(...FILTERS.map(f => {
+    const b = el("button", `nav ${f || "All"}`);
+    b.type = "button"; b.dataset.filter = f;
     b.setAttribute("aria-pressed", String(f === currentFilter));
-    b.append(f || "All");
-    const c = document.createElement("span"); c.className = "count"; c.textContent = count(f);
-    b.append(c);
+    b.append(el("span", "dot"), f || "All notes", el("span", "count", countFor(f)));
     return b;
+  }));
+}
+
+function renderStats() {
+  const total = allNotes.length;
+  $("stats").replaceChildren(...FILTERS.map(f => {
+    const c = countFor(f);
+    const share = f === "" ? (total ? 100 : 0) : total ? Math.round(c / total * 100) : 0;
+    const card = el("button", `card stat ${f || "All"}`);
+    card.type = "button"; card.dataset.filter = f;
+    card.setAttribute("aria-pressed", String(f === currentFilter));
+    card.title = f === "" ? "Show all notes" : `Show ${f} notes (${share}% of all notes)`;
+    const ring = el("span", "ring"); ring.style.setProperty("--p", share); ring.dataset.label = `${share}%`;
+    const txt = el("span"); txt.append(el("div", "num", c), el("div", "lbl", f === "" ? "Total notes" : f));
+    card.append(ring, txt);
+    return card;
   }));
 }
 
@@ -192,16 +286,19 @@ function renderNotes() {
   const shown = currentFilter === "" ? allNotes
     : currentFilter === "Uncertain" ? allNotes.filter(n => n.uncertain)
     : allNotes.filter(n => n.category === currentFilter);
+  $("notes-h").textContent = currentFilter === "" ? "All notes" : `${currentFilter} notes`;
+  $("shown-count").textContent = `${shown.length} shown`;
   const ul = $("notes");
   if (!shown.length) {
-    const li = document.createElement("li"); li.className = "empty";
-    li.textContent = allNotes.length ? "No notes in this filter." : "No notes yet. Add one above, or load the sample notes.";
+    const li = el("li", "empty");
+    if (allNotes.length) li.append(el("b", "", "Nothing here yet"), "No notes match this filter.");
+    else li.append(el("b", "", "No notes yet"), "Write one in Add a note, or press Load sample notes.");
     ul.replaceChildren(li);
   } else {
-    ul.replaceChildren(...shown.slice().reverse().map(n => card(n)));   // newest first
+    ul.replaceChildren(...shown.slice().reverse().map(n => noteRow(n)));   // newest first
   }
-  $("total").textContent = `${allNotes.length} note${allNotes.length === 1 ? "" : "s"}`;
-  renderFilters();
+  renderNav();
+  renderStats();
 }
 
 async function loadNotes() {
@@ -216,7 +313,7 @@ $("add-form").addEventListener("submit", async e => {
   e.preventDefault();
   const input = $("note-text");
   if (!input.value.trim()) { showStatus("add-status", "error", "Please write something before saving."); input.focus(); return; }
-  $("save-btn").disabled = true; $("save-btn").textContent = "Saving…";
+  const btn = $("save-btn"); btn.disabled = true; btn.textContent = "Saving…";
   try {
     const n = await api("/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: input.value }) });
     const pct = Math.round(n.confidence * 100);
@@ -225,14 +322,21 @@ $("add-form").addEventListener("submit", async e => {
     input.value = "";
     await loadNotes();
   } catch (err) { showStatus("add-status", "error", err.message); }
-  finally { $("save-btn").disabled = false; $("save-btn").textContent = "Save note"; }
+  finally { btn.disabled = false; btn.textContent = "Save note"; }
+});
+
+// Ctrl+Enter saves from the text box.
+$("note-text").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("add-form").requestSubmit();
 });
 
 $("search-form").addEventListener("submit", async e => {
   e.preventDefault();
   const q = $("query").value.trim();
+  $("results-card").hidden = false;
   if (!q) { showStatus("search-status", "error", "Type something to search for."); $("results").replaceChildren(); return; }
-  $("search-btn").disabled = true; showStatus("search-status", "ok", "Searching…");
+  const btn = $("search-btn"); btn.disabled = true;
+  showStatus("search-status", "ok", "Searching…"); $("results").replaceChildren();
   try {
     const data = await api(`/search?q=${encodeURIComponent(q)}`);
     if (!data.results.length) {
@@ -240,20 +344,21 @@ $("search-form").addEventListener("submit", async e => {
     } else {
       showStatus("search-status", "ok", `${data.results.length} match${data.results.length === 1 ? "" : "es"} for "${q}", best first.`);
     }
-    $("results").replaceChildren(...data.results.map((n, i) => card(n, i + 1)));
-    $("clear-btn").hidden = false;
+    $("results").replaceChildren(...data.results.map((n, i) => noteRow(n, i + 1)));
   } catch (err) { showStatus("search-status", "error", err.message); }
-  finally { $("search-btn").disabled = false; }
+  finally { btn.disabled = false; }
 });
 
 $("clear-btn").addEventListener("click", () => {
-  $("query").value = ""; $("results").replaceChildren(); showStatus("search-status", "", ""); $("clear-btn").hidden = true;
+  $("query").value = ""; $("results").replaceChildren(); showStatus("search-status", "", ""); $("results-card").hidden = true;
 });
 
-$("filters").addEventListener("click", e => {
-  const b = e.target.closest("button[data-filter]");
+function onFilterClick(e) {
+  const b = e.target.closest("[data-filter]");
   if (b) { currentFilter = b.dataset.filter; renderNotes(); }
-});
+}
+$("nav").addEventListener("click", onFilterClick);
+$("stats").addEventListener("click", onFilterClick);
 
 $("load-starter").addEventListener("click", async () => {
   const btn = $("load-starter"); btn.disabled = true; btn.textContent = "Loading…";
