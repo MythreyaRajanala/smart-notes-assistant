@@ -48,6 +48,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 - Web page: <http://127.0.0.1:8000>
 - API: `POST http://127.0.0.1:8000/classify`
 - Interactive API docs: <http://127.0.0.1:8000/docs>
+- If port 8000 is already in use ("error while attempting to bind"), start it with another port such as `--port 8010`, and use that port in the addresses above.
 
 Startup takes about 10 seconds while the models load. After that, a classify request takes about 10 ms.
 
